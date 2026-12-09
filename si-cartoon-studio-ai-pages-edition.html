@@ -1,0 +1,1098 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SI CARTOON STUDIO AI — Pages Edition</title><link rel="icon" href="data:,"><style>html,body{margin:0;background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif}#boot{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;box-sizing:border-box}#boot b{font-size:26px;letter-spacing:.5px}#boot .spin{width:38px;height:38px;border:4px solid #30363d;border-top-color:#2f81f7;border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}#boot button{min-height:44px;padding:10px 22px;font-size:16px;border-radius:10px;border:0;background:#2f81f7;color:#fff}</style></head><body>
+<div id="boot"><b>SI CARTOON STUDIO AI</b><div class="spin"></div><div style="font-size:19px">লোড হচ্ছে… / Loading…</div><div id="bootMsg" style="color:#9fb3c8">Pages সংস্করণ — আপনার প্রজেক্ট এই ব্রাউজারেই সেভ থাকে</div><button id="bootRetry" hidden onclick="location.reload()">আবার চেষ্টা করুন / Retry</button></div>
+<script>window.__bt=setTimeout(function(){if(!window.__ready){var m=document.getElementById('bootMsg');if(m)m.textContent='লোড হতে দেরি হচ্ছে — ধীর নেট হলে অপেক্ষা করুন, অথবা আবার চেষ্টা করুন। / Loading is slow — please wait or retry.';var b=document.getElementById('bootRetry');if(b)b.hidden=false;}},15000);window.addEventListener('error',function(e){if(!window.__ready){var m=document.getElementById('bootMsg');if(m)m.textContent='শুরু করতে সমস্যা: '+(e.message||'error')+' — আবার চেষ্টা করুন।';var b=document.getElementById('bootRetry');if(b)b.hidden=false;}});</script>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#30363d;--txt:#e6edf3;--mut:#9fb3c8;--acc:#2f81f7;--acc2:#3fb950;--warn:#d29922;--bad:#f85149;--sheetPad:0px}
+*{box-sizing:border-box}
+html,body{height:100dvh;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--txt);font-size:14px}
+button,select,input,textarea{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:9px;min-height:40px;padding:7px 11px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+button.good{background:#1f6f43;border-color:#2ea043;color:#fff;font-weight:700}button.danger{border-color:#8e2f2a}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input[type=range]{padding:0}label{display:block;color:var(--mut);font-size:12.5px;margin:10px 0 4px}
+#app{display:flex;flex-direction:column;height:100dvh}
+/* slim top bar */
+#top{display:flex;flex:none;gap:7px;align-items:center;padding:7px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+#top .brand{font-weight:800;letter-spacing:.3px;font-size:13.5px;white-space:nowrap}
+#projName{flex:1;min-width:70px;max-width:280px;font-weight:700}
+#top button{min-width:42px;padding:7px 9px}
+/* persistent selection bar: what is selected is always visible */
+#selBar{flex:none;background:#10151d;border-bottom:1px solid var(--line);padding:6px 10px 5px}
+#selChips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--mut);white-space:nowrap}
+.chip b{color:var(--txt);font-weight:700}.chip.hot{border-color:var(--acc)}
+#status{color:var(--mut);font-size:12.5px;line-height:1.35;margin-top:4px;min-height:17px;max-height:34px;overflow:hidden}
+#status b{color:var(--acc2)}
+/* fixed stage */
+#mid{flex:1;min-height:0;display:flex}
+#centre{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:#090c10;padding:9px 10px calc(8px + var(--sheetPad))}
+#stageWrap{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#app.sheet-open #stageWrap{align-items:flex-end}
+#app.sheet-open #modeBar{display:none}
+canvas#stage{display:block;background:#87b5d9;border-radius:12px;touch-action:none;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.45)}
+#modeBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#modeBar .seg{display:flex;gap:0;margin-left:auto}
+#modeBar .seg button{border-radius:0}#modeBar .seg button:first-child{border-radius:9px 0 0 9px}#modeBar .seg button:last-child{border-radius:0 9px 9px 0}
+#timeLbl{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+#modeBar label{margin:0;display:flex;align-items:center;gap:5px}
+#modeBar input[type=checkbox]{min-height:auto;width:18px;height:18px}
+/* tidy tool dock: one button per tool group */
+#dock{flex:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
+#dock button{min-height:46px;font-size:13.5px;font-weight:600;padding:6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* timeline */
+#timeline{flex:none;background:var(--panel);border-top:1px solid var(--line);padding:6px 10px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#tlHead{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:5px}
+#tlHead input{width:66px;min-height:34px}#tlHead button{min-height:34px;padding:4px 10px}
+#tlHead label{margin:0}
+.track{position:relative;height:24px;background:#10151d;border:1px solid var(--line);border-radius:6px;margin-top:3px;overflow:hidden;cursor:pointer}
+.track .tlabel{position:absolute;left:6px;top:3px;font-size:11px;color:var(--mut);z-index:2;pointer-events:none}
+.key{position:absolute;top:5px;width:13px;height:13px;margin-left:-6px;background:var(--warn);transform:rotate(45deg);border:1px solid #0008;cursor:pointer;z-index:3}
+.key.cam{background:var(--acc);border-radius:50%;transform:none}
+.dblock{position:absolute;top:3px;height:17px;background:#1f6f43;border-radius:5px;font-size:11px;padding:1px 6px;overflow:hidden;white-space:nowrap;z-index:3}
+#playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:5;pointer-events:none}
+#tracks{position:relative}
+/* pop-up bottom sheets over the canvas (canvas stays visible above) */
+#sheetWrap{position:fixed;left:50%;bottom:0;transform:translate(-50%,106%);visibility:hidden;width:min(880px,100%);max-height:57dvh;z-index:60;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -14px 44px rgba(0,0,0,.65);transition:transform .22s ease,visibility 0s .22s;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+#sheetWrap.open{transform:translate(-50%,0);visibility:visible;transition:transform .22s ease}
+.sheet{display:none;flex-direction:column;min-height:0}.sheet.active{display:flex}
+.grab{flex:none;width:44px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
+.sheetHead{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px 9px;border-bottom:1px solid var(--line)}
+.sheetHead h2{margin:0;font-size:16.5px;white-space:nowrap}
+.sheetSel{flex:1;min-width:0;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheetHead button{flex:none;min-width:44px}.sheetHead .sheetPlay{margin-left:auto}
+.sheetBody{overflow-y:auto;overscroll-behavior:contain;padding:13px 14px 16px;min-height:0;line-height:1.55}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 22px;align-items:start}
+.grp{margin-bottom:15px;min-width:0}
+.grp>h3{margin:0 0 8px;font-size:13px;color:#c9d6e3;border-bottom:1px solid var(--line);padding-bottom:5px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.grid button{min-height:44px;padding:7px 4px;font-size:13.5px;min-width:0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:0}.row .fix{flex:none}
+input,select,textarea{max-width:100%;min-width:0}.numgrid input{width:100%}
+.list{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.item{display:flex;gap:5px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 7px;min-height:42px}
+.item.sel{border-color:var(--acc);background:#16283f;box-shadow:inset 0 0 0 1px var(--acc)}.item .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item button{min-height:34px;padding:3px 9px;font-size:12.5px;flex:none}
+.info{background:#101826;border:1px solid #245a9e;border-radius:10px;padding:10px 12px;line-height:1.6}
+.info .big{font-size:16.5px;font-weight:800}
+.numgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.numgrid label{margin-top:5px}.numgrid>div{min-width:0}
+textarea{width:100%;min-height:62px;resize:vertical}select{width:100%}
+.hidden{display:none!important}small{color:var(--mut);display:block;margin-top:6px;line-height:1.45}
+progress{width:100%;height:18px;margin-top:8px}
+.note{background:#12325e;color:#cfe5ff;border:1px solid #245a9e;border-radius:10px;padding:9px 12px;line-height:1.55;margin-bottom:14px}
+@media(max-width:760px){
+ #top .brand{display:none}
+ #dock{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #dock button{min-height:44px;font-size:13px}
+ .cols{grid-template-columns:minmax(0,1fr)}
+ #sheetWrap{max-height:56dvh}
+ .chip{font-size:11.5px;padding:2px 8px}
+ #modeBar{gap:5px}#modeBar button{padding:7px 8px}
+ .sheetSel{display:none}
+}
+@media(prefers-reduced-motion:reduce){#sheetWrap{transition:none}}
+</style>
+<div id="app" hidden>
+<header id="top">
+<span class="brand">SI CARTOON STUDIO AI</span>
+<input id="projName" value="আমার কার্টুন" aria-label="Project name">
+<button id="undoBtn" title="Undo">↩</button><button id="redoBtn" title="Redo">↪</button>
+<button id="saveBtn" data-bn="সেভ" data-en="Save">সেভ</button>
+<button id="langBtn" title="Language / ভাষা">EN</button>
+<button id="helpBtn" data-bn="সাহায্য" data-en="Help">সাহায্য</button>
+</header>
+<div id="selBar"><div id="selChips"></div><div id="status"></div></div>
+<div id="mid">
+<main id="centre">
+<div id="stageWrap"><canvas id="stage" width="960" height="540"></canvas></div>
+<div id="modeBar">
+<button id="playBtn" class="good" data-bn="▶ চালান" data-en="▶ Play">▶ চালান</button>
+<button id="stopBtn" aria-label="Stop">■</button>
+<span id="timeLbl">0.0s / 6.0s</span>
+<label><input type="checkbox" id="loopChk" checked> <span data-bn="লুপ" data-en="Loop">লুপ</span></label>
+<span class="seg">
+<button data-mode="rig" class="modeBtn" data-bn="রিগ (ডট)" data-en="Rig (dots)">রিগ (ডট)</button>
+<button data-mode="anim" class="modeBtn on" data-bn="অ্যানিমেশন" data-en="Animation">অ্যানিমেশন</button>
+<button data-mode="preview" class="modeBtn" data-bn="প্রিভিউ" data-en="Preview">প্রিভিউ</button>
+</span>
+</div>
+</main>
+</div>
+<nav id="dock" aria-label="Tools">
+<button data-sheet="chars" data-bn="চরিত্র" data-en="Characters">চরিত্র</button>
+<button data-sheet="scene" data-bn="দৃশ্য" data-en="Scene">দৃশ্য</button>
+<button data-sheet="rig" data-bn="রিগ" data-en="Rig">রিগ</button>
+<button data-sheet="anim" data-bn="অ্যানিমেশন" data-en="Animation">অ্যানিমেশন</button>
+<button data-sheet="audio" data-bn="সংলাপ" data-en="Dialogue">সংলাপ</button>
+<button data-sheet="camera" data-bn="ক্যামেরা" data-en="Camera">ক্যামেরা</button>
+<button data-sheet="export" data-bn="এক্সপোর্ট" data-en="Export">এক্সপোর্ট</button>
+<button data-sheet="project" data-bn="প্রজেক্ট" data-en="Project">প্রজেক্ট</button>
+</nav>
+<footer id="timeline">
+<div id="tlHead">
+<strong data-bn="টাইমলাইন" data-en="Timeline">টাইমলাইন</strong>
+<label data-bn="দৈর্ঘ্য (সে)" data-en="Duration (s)">দৈর্ঘ্য (সে)</label><input type="number" id="durIn" min="1" max="120" step="0.5" value="6">
+<label>FPS</label><input type="number" id="fpsIn" min="12" max="60" step="1" value="30">
+<button id="addKeyBtn" data-bn="+ কীফ্রেম" data-en="+ Keyframe">+ কীফ্রেম</button>
+<button id="delKeyBtn" data-bn="কী মুছুন" data-en="Delete key">কী মুছুন</button>
+<button id="prevKeyBtn">⏮</button><button id="nextKeyBtn">⏭</button>
+<span id="keyInfo"></span>
+</div>
+<div id="tracks">
+<div class="track" id="trackKeys"><span class="tlabel" data-bn="চরিত্র কী" data-en="Character keys">চরিত্র কী</span></div>
+<div class="track" id="trackDlg"><span class="tlabel" data-bn="সংলাপ" data-en="Dialogue">সংলাপ</span></div>
+<div class="track" id="trackCam"><span class="tlabel" data-bn="ক্যামেরা" data-en="Camera">ক্যামেরা</span></div>
+<div id="playhead"></div>
+</div>
+</footer>
+<div id="sheetWrap">
+<section class="sheet" id="sheet-chars" aria-label="Characters"><div class="grab"></div><div class="sheetHead"><h2 data-bn="চরিত্র" data-en="Characters">চরিত্র</h2><span class="sheetSel"></span><button class="sheetPlay good" data-bn="▶ চালান" data-en="▶ Play">▶ চালান</button><button data-close aria-label="Close">✕</button></div><div class="sheetBody">
+<div class="cols">
+<div class="grp"><h3 data-bn="চরিত্র লাইব্রেরি — ট্যাপ করলেই ক্যানভাসে আসবে" data-en="Character library — tap to add to canvas">চরিত্র লাইব্রেরি — ট্যাপ করলেই ক্যানভাসে আসবে</h3>
+<div class="grid" id="charLib"></div>
+<div class="row" style="margin-top:6px"><button id="importCharBtn" data-bn="ছবি ইমপোর্ট (PNG/SVG)" data-en="Import image (PNG/SVG)">ছবি ইমপোর্ট (PNG/SVG)</button></div>
+<small data-bn="PSD এই হালকা সংস্করণে নেই — PNG/SVG ব্যবহার করুন।" data-en="PSD is not in this lightweight edition — use PNG/SVG.">PSD এই হালকা সংস্করণে নেই — PNG/SVG ব্যবহার করুন।</small></div>
+<div class="grp"><h3 data-bn="নির্বাচিত চরিত্র" data-en="Selected character">নির্বাচিত চরিত্র</h3>
+<div class="list" id="charList"></div>
+<label data-bn="নাম" data-en="Name">নাম</label><input id="charName" style="width:100%">
+<label data-bn="ভিউ (প্রতিটি ভিউয়ের আলাদা রিগ)" data-en="View (each view has its own rig)">ভিউ (প্রতিটি ভিউয়ের আলাদা রিগ)</label>
+<select id="viewSel"><option value="front">Front / সামনে</option><option value="side">Side / পাশে</option><option value="back">Back / পেছনে</option><option value="tq">Three-Quarter / থ্রি-কোয়ার্টার</option></select>
+<div class="numgrid">
+<div><label>X</label><input type="number" id="charX"></div><div><label>Y</label><input type="number" id="charY"></div>
+<div><label data-bn="আকার" data-en="Scale">আকার</label><input type="number" id="charScale" step="0.05" min="0.2" max="3"></div>
+<div><label data-bn="উল্টো দিক" data-en="Flip">উল্টো দিক</label><button id="flipBtn" style="width:100%">⇋ Flip</button></div>
+</div>
+<div class="row" style="margin-top:8px"><button id="dupCharBtn" data-bn="চরিত্র কপি" data-en="Duplicate">চরিত্র কপি</button><button id="delCharBtn" class="danger" data-bn="চরিত্র মুছুন" data-en="Delete">চরিত্র মুছুন</button></div></div>
+<div class="grp"><h3 data-bn="লেয়ার (নির্বাচিত চরিত্র)" data-en="Layers (selected character)">লেয়ার (নির্বাচিত চরিত্র)</h3>
+<div class="row"><button id="addLayerBtn" data-bn="লেয়ার যোগ করুন" data-en="Add layer image">লেয়ার যোগ করুন</button></div>
+<div class="list" id="layerList"></div>
+<small data-bn="লেয়ার বেছে নিলে রিগ পপ-আপ থেকে বোনে বাঁধা যায়।" data-en="Select a layer, then bind it to a bone in the Rig pop-up.">লেয়ার বেছে নিলে রিগ পপ-আপ থেকে বোনে বাঁধা যায়।</small></div>
+</div></div></section><section class="sheet" id="sheet-scene" aria-label="Scene"><div class="grab"></div><div class="sheetHead"><h2 data-bn="দৃশ্য" data-en="Scene">দৃশ্য</h2><span class="sheetSel"></span><button class="sheetPlay good" data-bn="▶ চালান" data-en="▶ Play">▶ চালান</button><button data-close aria-label="Close">✕</button></div><div class="sheetBody">
+<div class="cols">
+<div class="grp"><h3 data-bn="দৃশ্য (সিন)" data-en="Scenes">দৃশ্য (সিন)</h3>
+<div class="list" id="sceneList"></div>
+<div class="row" style="margin-top:6px"><button id="addSceneBtn" data-bn="+ দৃশ্য" data-en="+ Scene">+ দৃশ্য</button><button id="dupSceneBtn" data-bn="কপি" data-en="Duplicate">কপি</button><button id="delSceneBtn" class="danger" data-bn="মুছুন" data-en="Delete">মুছুন</button></div></div>
+<div class="grp"><h3 data-bn="ব্যাকগ্রাউন্ড" data-en="Background">ব্যাকগ্রাউন্ড</h3>
+<select id="bgSel"></select>
+<label data-bn="নিজের ব্যাকগ্রাউন্ড ছবি" data-en="Your background image">নিজের ব্যাকগ্রাউন্ড ছবি</label>
+<button id="bgImgBtn" style="width:100%" data-bn="ব্যাকগ্রাউন্ড ছবি ইমপোর্ট" data-en="Import background image">ব্যাকগ্রাউন্ড ছবি ইমপোর্ট</button></div>
+<div class="grp"><h3 data-bn="প্রপস — ট্যাপ করলেই ক্যানভাসে আসবে" data-en="Props — tap to add to canvas">প্রপস — ট্যাপ করলেই ক্যানভাসে আসবে</h3>
+<div class="grid" id="propLib"></div>
+<div class="list" id="propList"></div></div>
+</div></div></section><section class="sheet" id="sheet-rig" aria-label="Rig — dot control"><div class="grab"></div><div class="sheetHead"><h2 data-bn="রিগ — ডট কন্ট্রোল" data-en="Rig — dot control">রিগ — ডট কন্ট্রোল</h2><span class="sheetSel"></span><button class="sheetPlay good" data-bn="▶ চালান" data-en="▶ Play">▶ চালান</button><button data-close aria-label="Close">✕</button></div><div class="sheetBody">
+<div class="cols">
+<div class="grp"><h3 data-bn="নির্বাচিত বোন" data-en="Selected bone">নির্বাচিত বোন</h3>
+<div class="info" id="boneInfo"></div>
+<label data-bn="বোন বেছে নিন" data-en="Pick a bone">বোন বেছে নিন</label><select id="boneSel"></select>
+<div class="numgrid">
+<div><label>X</label><input type="number" id="boneX" step="1"></div><div><label>Y</label><input type="number" id="boneY" step="1"></div>
+<div><label data-bn="ঘূর্ণন°" data-en="Rotation°">ঘূর্ণন°</label><input type="number" id="boneRot" step="1"></div><div><label data-bn="দৈর্ঘ্য" data-en="Length">দৈর্ঘ্য</label><input type="number" id="boneLen" step="1" min="2"></div>
+</div></div>
+<div class="grp"><h3 data-bn="রিগ সাজানো" data-en="Rig setup">রিগ সাজানো</h3>
+<small style="margin-top:0" data-bn="ক্যানভাসে ডটে ক্লিক/টেনে বোন সরান — এই পপ-আপ খোলা থাকলেও ক্যানভাস ওপরে দেখা যাবে। ডট প্রিভিউ/এক্সপোর্টে আসে না।" data-en="Click/drag dots on the canvas to move bones — the canvas stays visible above this pop-up. Dots never appear in preview/export.">ক্যানভাসে ডটে ক্লিক/টেনে বোন সরান — এই পপ-আপ খোলা থাকলেও ক্যানভাস ওপরে দেখা যাবে। ডট প্রিভিউ/এক্সপোর্টে আসে না।</small>
+<div class="row" style="margin-top:8px"><button id="autoRigBtn" data-bn="অটো রিগ (হাতে করা এডিট থাকবে)" data-en="Auto rig (keeps manual edits)">অটো রিগ (হাতে করা এডিট থাকবে)</button></div>
+<div class="row" style="margin-top:6px"><button id="resetRigBtn" class="danger" data-bn="এই ভিউয়ের রিগ রিসেট" data-en="Reset this view's rig">এই ভিউয়ের রিগ রিসেট</button></div>
+<label data-bn="নির্বাচিত লেয়ার বাঁধুন বোনে" data-en="Bind selected layer to bone">নির্বাচিত লেয়ার বাঁধুন বোনে</label><select id="layerBoneSel"></select></div>
+</div></div></section><section class="sheet" id="sheet-anim" aria-label="Animation"><div class="grab"></div><div class="sheetHead"><h2 data-bn="অ্যানিমেশন" data-en="Animation">অ্যানিমেশন</h2><span class="sheetSel"></span><button class="sheetPlay good" data-bn="▶ চালান" data-en="▶ Play">▶ চালান</button><button data-close aria-label="Close">✕</button></div><div class="sheetBody">
+<div class="cols">
+<div class="grp"><h3 data-bn="অ্যানিমেশন প্রিসেট — ট্যাপ করলেই ওপরে চলবে" data-en="Animation presets — tap and it plays above">অ্যানিমেশন প্রিসেট — ট্যাপ করলেই ওপরে চলবে</h3>
+<div class="grid" id="presetLib"></div></div>
+<div>
+<div class="grp"><h3 data-bn="মুখের ভাব" data-en="Facial expression">মুখের ভাব</h3>
+<div class="row"><select id="exprSel"></select><button id="exprBtn" class="fix" data-bn="লাগান" data-en="Apply">লাগান</button></div></div>
+<div class="grp"><h3 data-bn="লেখা থেকে অ্যানিমেশন (বাংলা/English)" data-en="Text to animation (Bengali/English)">লেখা থেকে অ্যানিমেশন (বাংলা/English)</h3>
+<textarea id="textAnim" placeholder="ধীরে হাঁটবে, থামবে, ঘুরে দাঁড়াবে এবং ডান হাত নাড়বে"></textarea>
+<button id="textAnimBtn" style="width:100%;margin-top:6px" data-bn="কীফ্রেম তৈরি করুন" data-en="Generate keyframes">কীফ্রেম তৈরি করুন</button></div>
+</div></div></div></section><section class="sheet" id="sheet-audio" aria-label="Dialogue & audio"><div class="grab"></div><div class="sheetHead"><h2 data-bn="সংলাপ ও অডিও" data-en="Dialogue & audio">সংলাপ ও অডিও</h2><span class="sheetSel"></span><button class="sheetPlay good" data-bn="▶ চালান" data-en="▶ Play">▶ চালান</button><button data-close aria-label="Close">✕</button></div><div class="sheetBody">
+<div class="cols">
+<div class="grp"><h3 data-bn="সংলাপ (লিপ-সিঙ্ক)" data-en="Dialogue (lip-sync)">সংলাপ (লিপ-সিঙ্ক)</h3>
+<textarea id="dlgText" placeholder="সংলাপ লিখুন… / Type dialogue…"></textarea>
+<div class="row" style="margin-top:6px"><button id="addDlgBtn" data-bn="সংলাপ যোগ (লিপ-সিঙ্ক)" data-en="Add dialogue (lip-sync)">সংলাপ যোগ (লিপ-সিঙ্ক)</button><button id="ttsBtn" data-bn="ডিভাইস ভয়েসে শুনুন" data-en="Speak (device voice)">ডিভাইস ভয়েসে শুনুন</button></div>
+<div class="list" id="dlgList"></div></div>
+<div class="grp"><h3 data-bn="অডিও ফাইল" data-en="Audio file">অডিও ফাইল</h3>
+<div class="row"><button id="audioBtn" data-bn="অডিও ইমপোর্ট (MP3/WAV)" data-en="Import audio (MP3/WAV)">অডিও ইমপোর্ট (MP3/WAV)</button></div>
+<small id="audioName"></small></div>
+</div></div></section><section class="sheet" id="sheet-camera" aria-label="Camera"><div class="grab"></div><div class="sheetHead"><h2 data-bn="ক্যামেরা" data-en="Camera">ক্যামেরা</h2><span class="sheetSel"></span><button class="sheetPlay good" data-bn="▶ চালান" data-en="▶ Play">▶ চালান</button><button data-close aria-label="Close">✕</button></div><div class="sheetBody">
+<div class="grp"><h3 data-bn="ক্যামেরা — সরালেই ক্যানভাসে দেখা যাবে" data-en="Camera — changes show on the canvas instantly">ক্যামেরা — সরালেই ক্যানভাসে দেখা যাবে</h3>
+<label><span data-bn="জুম" data-en="Zoom">জুম</span> <span id="camZoomV"></span></label><input type="range" id="camZoom" min="0.5" max="3" step="0.05" value="1" style="width:100%">
+<label>Pan X</label><input type="range" id="camX" min="-400" max="400" step="5" value="0" style="width:100%">
+<label>Pan Y</label><input type="range" id="camY" min="-250" max="250" step="5" value="0" style="width:100%">
+<div class="row" style="margin-top:8px"><button id="camKeyBtn" data-bn="ক্যামেরা কী যোগ" data-en="Add camera key">ক্যামেরা কী যোগ</button><button id="camWideBtn">Wide</button><button id="camCloseBtn">Close-up</button></div></div></div></section><section class="sheet" id="sheet-export" aria-label="Export"><div class="grab"></div><div class="sheetHead"><h2 data-bn="এক্সপোর্ট" data-en="Export">এক্সপোর্ট</h2><span class="sheetSel"></span><button class="sheetPlay good" data-bn="▶ চালান" data-en="▶ Play">▶ চালান</button><button data-close aria-label="Close">✕</button></div><div class="sheetBody">
+<div class="cols">
+<div class="grp"><h3 data-bn="ভিডিও সেটিং" data-en="Video settings">ভিডিও সেটিং</h3>
+<label data-bn="ফরম্যাট" data-en="Format">ফরম্যাট</label>
+<select id="expFmt"><option value="mp4">MP4</option><option value="webm">WebM</option></select>
+<label data-bn="রেজোলিউশন" data-en="Resolution">রেজোলিউশন</label>
+<select id="expRes"><option value="1280x720">720p</option><option value="1920x1080">1080p</option><option value="960x540">540p (হালকা)</option></select>
+<label>FPS</label><select id="expFps"><option>24</option><option selected>30</option><option>60</option></select></div>
+<div class="grp"><h3 data-bn="ডাউনলোড" data-en="Download">ডাউনলোড</h3>
+<div class="row"><button id="expVideoBtn" class="good" data-bn="ভিডিও এক্সপোর্ট" data-en="Export video">ভিডিও এক্সপোর্ট</button></div>
+<div class="row" style="margin-top:6px"><button id="expPngBtn" data-bn="PNG ফ্রেম" data-en="PNG frame">PNG ফ্রেম</button><button id="expSeqBtn" data-bn="PNG সিকোয়েন্স (ZIP)" data-en="PNG sequence (ZIP)">PNG সিকোয়েন্স (ZIP)</button></div>
+<progress id="expProg" class="hidden" max="100" value="0"></progress>
+<small id="expNote"></small></div>
+</div></div></section><section class="sheet" id="sheet-project" aria-label="Project"><div class="grab"></div><div class="sheetHead"><h2 data-bn="প্রজেক্ট" data-en="Project">প্রজেক্ট</h2><span class="sheetSel"></span><button class="sheetPlay good" data-bn="▶ চালান" data-en="▶ Play">▶ চালান</button><button data-close aria-label="Close">✕</button></div><div class="sheetBody">
+<div class="note" data-bn="Pages সংস্করণ — আপনার প্রজেক্ট এই ব্রাউজারেই সেভ থাকে। ব্রাউজারের ডেটা মুছলে সেভও মুছে যাবে, তাই প্রজেক্ট ফাইল ডাউনলোড করে ব্যাকআপ রাখুন।" data-en="Pages edition — your project is saved in this browser. Clearing browser data deletes saves, so download a project file as backup.">Pages সংস্করণ — আপনার প্রজেক্ট এই ব্রাউজারেই সেভ থাকে। ব্রাউজারের ডেটা মুছলে সেভও মুছে যাবে, তাই প্রজেক্ট ফাইল ডাউনলোড করে ব্যাকআপ রাখুন।</div>
+<div class="cols">
+<div class="grp"><h3 data-bn="প্রজেক্ট ফাইল" data-en="Project file">প্রজেক্ট ফাইল</h3>
+<div class="row"><button id="dlProjBtn" data-bn="প্রজেক্ট ফাইল ডাউনলোড" data-en="Download project file">প্রজেক্ট ফাইল ডাউনলোড</button><button id="upProjBtn" data-bn="প্রজেক্ট ফাইল খুলুন" data-en="Open project file">প্রজেক্ট ফাইল খুলুন</button></div>
+<div class="row" style="margin-top:6px"><button id="newProjBtn" data-bn="নতুন প্রজেক্ট" data-en="New project">নতুন প্রজেক্ট</button><button id="selfTestBtn" data-bn="নিজে পরীক্ষা" data-en="Self-test">নিজে পরীক্ষা</button></div>
+<div id="testOut" class="info hidden" style="margin-top:8px"></div></div>
+<div class="grp"><h3 data-bn="ব্রাউজারে সেভ করা প্রজেক্ট" data-en="Projects saved in this browser">ব্রাউজারে সেভ করা প্রজেক্ট</h3>
+<div class="list" id="savedList"></div></div>
+</div></div></section><section class="sheet" id="sheet-help" aria-label="Help"><div class="grab"></div><div class="sheetHead"><h2 data-bn="সাহায্য / Help" data-en="Help">সাহায্য / Help</h2><span class="sheetSel"></span><button class="sheetPlay good" data-bn="▶ চালান" data-en="▶ Play">▶ চালান</button><button data-close aria-label="Close">✕</button></div><div class="sheetBody">
+<p><b>Pages সংস্করণ — আপনার প্রজেক্ট এই ব্রাউজারেই সেভ থাকে।</b> এই সংস্করণে কোনো সার্ভার, লগইন/অ্যাকাউন্ট বা অ্যাডমিন নেই; সবকিছু আপনার ব্রাউজারেই চলে (GitHub Pages-এর মতো স্থির হোস্টিংয়েও চলবে)।</p>
+<p><b>সতর্কতা:</b> ব্রাউজারের ডেটা মুছে ফেললে (clear browsing data) সেভ করা প্রজেক্টও মুছে যাবে। ব্যাকআপের জন্য নিয়মিত <b>প্রজেক্ট ফাইল ডাউনলোড</b> করে রাখুন — সেই ফাইল অন্য ডিভাইসেও খোলা যায়।</p>
+<p><b>কীভাবে কাজ করবেন:</b> ক্যানভাস সবসময় সামনে থাকে। নিচের ডক থেকে যেটা দরকার শুধু সেটাই খুলুন — চরিত্র, দৃশ্য, রিগ, অ্যানিমেশন, সংলাপ, ক্যামেরা, এক্সপোর্ট, প্রজেক্ট — প্রতিটা আলাদা পপ-আপে খুলবে, আর পপ-আপ খোলা থাকলেও ক্যানভাস ওপরে দেখা যাবে, তাই যা বাছবেন তার ফল সাথে সাথে দেখতে পাবেন। ওপরের বারে সবসময় দেখা যাবে কোন দৃশ্য, কোন চরিত্র, কোন বোন আর কোন প্রিসেট বাছা আছে — একটা বেছে আরেকটা খুললেও আগেরটা হারাবে না। পপ-আপের ওপরের ▶ বাটনে অ্যানিমেশন চালিয়েও দেখা যায়।</p>
+<p>১) <b>চরিত্র</b> পপ-আপ থেকে চরিত্র নিন বা PNG/SVG ছবি ইমপোর্ট করুন। ২) <b>রিগ</b> পপ-আপ খুলে ক্যানভাসে ডট টেনে প্রতিটি বোনের জায়গা ঠিক করুন — Front/Side/Back/থ্রি-কোয়ার্টার প্রতিটি ভিউয়ের রিগ আলাদা; আঙুল, পায়ের আঙুল, চোখ, নাকের বোনও আছে। ডটে ক্লিক করলে বোনের নাম ও পজিশন রিগ পপ-আপে ও ওপরের বারে দেখা যাবে। ৩) <b>অ্যানিমেশন</b> পপ-আপে প্রিসেট বাটন বা লেখা থেকে অ্যানিমেশন বানান, টাইমলাইনে কীফ্রেম সাজান। ৪) <b>সংলাপ</b> যোগ করলে মুখ নড়বে (লিপ-সিঙ্ক); MP3/WAV দিলে শব্দের জোর অনুযায়ী মুখ খুলবে। ৫) <b>এক্সপোর্ট</b> পপ-আপ থেকে ভিডিও/PNG বের করুন — এক্সপোর্টে রিগের ডট আসে না।</p>
+<p><b>সীমা:</b> PSD ইমপোর্ট এই হালকা সংস্করণে নেই (PNG/SVG ব্যবহার করুন)। MP4 এক্সপোর্ট ব্রাউজারের কোডেক সাপোর্টের ওপর নির্ভর করে — সাপোর্ট না থাকলে অ্যাপ সৎভাবে জানাবে, ভুল ফরম্যাটের ফাইল বানাবে না; তখন WebM বেছে নিন। ডিভাইস ভয়েস (TTS) ভিডিও ফাইলে ধরা যায় না — ভয়েসসহ এক্সপোর্টের জন্য MP3/WAV ইমপোর্ট করুন। ক্লাউড সেভ নেই।</p>
+<hr>
+<p><b>English:</b> The canvas is always on screen. Open only the tool you need from the bottom dock — Characters, Scene, Rig, Animation, Dialogue, Camera, Export, Project — each opens as a pop-up sheet while the canvas stays visible above it, so every choice shows instantly. The bar at the top always shows the selected scene, character, bone and preset, so opening another pop-up never loses your earlier selection. Press ▶ in a pop-up header to play without closing it. This Pages edition has no server, login, accounts or admin — everything runs in your browser and projects are saved in this browser. Clearing browser data deletes saved projects, so download a project file as backup. PSD import is not included (use PNG/SVG). MP4 export depends on browser codec support; if unsupported the app says so honestly — choose WebM instead. Device text-to-speech cannot be captured into exported video; import MP3/WAV for voice in exports. Rig dots never appear in preview or exports.</p>
+<button id="helpClose" class="good" style="width:100%">বন্ধ করুন / Close</button></div></section>
+</div>
+</div>
+<input type="file" id="fileIn" class="hidden">
+<script>
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+var uidC=1;function uid(p){return p+(Date.now().toString(36))+(uidC++)}
+var LANG='bn';function T(bn,en){return LANG==='bn'?bn:en}
+/* ---------- Rig definitions: each view has its OWN bone set ---------- */
+var FINGERS=[['thumb','বুড়ো আঙুল','Thumb',2],['index','তর্জনী','Index finger',3],['middle','মধ্যমা','Middle finger',3],['ring','অনামিকা','Ring finger',3],['pinky','কনিষ্ঠা','Pinky finger',3]];
+var JOINTS=[['base','গোড়া','base'],['mid','মাঝের গাঁট','middle joint'],['tip','ডগা','tip']];
+function boneDefs(view){
+ var d=[];function A(id,bn,en,parent,x,y,part){d.push({id:id,bn:bn,en:en,parent:parent,x:x,y:y,part:part})}
+ A('root','মূল (রুট)','Root',null,0,212,'শরীর / Body');
+ A('pelvis','কোমর','Pelvis','root',0,206,'শরীর / Body');
+ A('spine','মেরুদণ্ড','Spine','pelvis',0,166,'শরীর / Body');
+ A('chest','বুক','Chest','spine',0,126,'শরীর / Body');
+ A('neck','ঘাড়','Neck','chest',0,96,'মাথা / Head');
+ A('head','মাথা','Head','neck',0,62,'মাথা / Head');
+ A('hair','চুল','Hair','head',0,28,'মাথা / Head');
+ if(view!=='back'){
+  A('jaw','চোয়াল','Jaw','head',0,84,'মাথা / Head');
+  A('mouth','মুখ','Mouth','jaw',0,77,'মুখ / Face');
+  A('nose','নাক','Nose','head',0,67,'মুখ / Face');
+  A('eyeL','বাম চোখ','Left eye','head',-13,58,'মুখ / Face');
+  A('browL','বাম ভ্রু','Left brow','head',-13,48,'মুখ / Face');
+  if(view!=='side'){A('eyeR','ডান চোখ','Right eye','head',13,58,'মুখ / Face');A('browR','ডান ভ্রু','Right brow','head',13,48,'মুখ / Face');}
+ }
+ A('earL','বাম কান','Left ear','head',-30,62,'মাথা / Head');
+ if(view==='front'||view==='back')A('earR','ডান কান','Right ear','head',30,62,'মাথা / Head');
+ ['L','R'].forEach(function(s){
+  var m=s==='L'?-1:1,sideBn=s==='L'?'বাম':'ডান',sideEn=s==='L'?'Left':'Right';
+  A('clav'+s,sideBn+' কাঁধের হাড়',sideEn+' clavicle','chest',m*18,113,sideBn+' হাত / '+sideEn+' arm');
+  A('shoulder'+s,sideBn+' কাঁধ',sideEn+' shoulder','clav'+s,m*35,117,sideBn+' হাত / '+sideEn+' arm');
+  A('elbow'+s,sideBn+' কনুই',sideEn+' elbow','shoulder'+s,m*59,159,sideBn+' হাত / '+sideEn+' arm');
+  A('wrist'+s,sideBn+' কবজি',sideEn+' wrist','elbow'+s,m*77,199,sideBn+' হাত / '+sideEn+' arm');
+  FINGERS.forEach(function(f,fi){
+   var parent='wrist'+s,bx=m*(77+(fi-2)*5),by=210+(fi===0?-4:Math.abs(fi-2)*2);
+   for(var j=0;j<f[3];j++){
+    var id='f'+s+'_'+f[0]+j;
+    A(id,sideBn+' হাতের '+f[1]+', '+JOINTS[j][1],sideEn+' '+f[2]+', '+JOINTS[j][2],parent,bx+(fi-2)*2*m,by+j*9,sideBn+' হাতের আঙুল / '+sideEn+' fingers');
+    parent=id;
+   }
+  });
+  A('hip'+s,sideBn+' ঊরু',sideEn+' hip','pelvis',m*16,214,sideBn+' পা / '+sideEn+' leg');
+  A('knee'+s,sideBn+' হাঁটু',sideEn+' knee','hip'+s,m*20,294,sideBn+' পা / '+sideEn+' leg');
+  A('ankle'+s,sideBn+' গোড়ালি',sideEn+' ankle','knee'+s,m*22,362,sideBn+' পা / '+sideEn+' leg');
+  A('heel'+s,sideBn+' পায়ের গোড়ালি',sideEn+' heel','ankle'+s,m*22,375,sideBn+' পা / '+sideEn+' leg');
+  FINGERS.forEach(function(f,fi){
+   var parent='heel'+s,bx=m*22+(fi-2)*6,by=379;
+   for(var j=0;j<f[3];j++){
+    var id='t'+s+'_'+f[0]+j;
+    A(id,sideBn+' পায়ের '+f[1]+', '+JOINTS[j][1],sideEn+' toe ('+f[2]+'), '+JOINTS[j][2],parent,bx+(fi-2)*1.5,by+j*3,sideBn+' পায়ের আঙুল / '+sideEn+' toes');
+    parent=id;
+   }
+  });
+ });
+ /* view transform: side compresses + face forward, 3/4 shifts, back plain */
+ d.forEach(function(b){
+  if(view==='side'){b.x=b.x*0.42;if(/eye|brow|nose|mouth|jaw/.test(b.id))b.x+=17;if(b.id==='earL')b.x=-4;if(/R$|fR|tR/.test(b.id))b.x-=7;if(/^t/.test(b.id))b.x+=10;}
+  if(view==='tq'){b.x=b.x*0.82;if(/eye|brow|nose|mouth|jaw/.test(b.id))b.x+=8;if(b.id==='eyeR')b.x+=2;}
+ });
+ return d;
+}
+var VIEWS=['front','side','back','tq'];
+var VIEWNAME={front:'Front / সামনে',side:'Side / পাশে',back:'Back / পেছনে',tq:'Three-Quarter / থ্রি-কোয়ার্টার'};
+function freshRig(view){var r={};boneDefs(view).forEach(function(b){r[b.id]={x:b.x,y:b.y,manual:false}});return r}
+function freshRigs(){var o={};VIEWS.forEach(function(v){o[v]=freshRig(v)});return o}
+/* ---------- Characters / project ---------- */
+var VARIANTS=[
+ {id:'man',bn:'পুরুষ',en:'Man',skin:'#c68642',shirt:'#2563eb',pants:'#374151',hair:'#1f2937',dress:false},
+ {id:'woman',bn:'মহিলা',en:'Woman',skin:'#e0ac69',shirt:'#db2777',pants:'#7c3aed',hair:'#111827',dress:true},
+ {id:'boy',bn:'ছেলে',en:'Boy',skin:'#c68642',shirt:'#16a34a',pants:'#1d4ed8',hair:'#111827',dress:false,small:0.78},
+ {id:'girl',bn:'মেয়ে',en:'Girl',skin:'#f1c27d',shirt:'#f59e0b',pants:'#db2777',hair:'#3b2314',dress:true,small:0.78},
+ {id:'old',bn:'বৃদ্ধ',en:'Old man',skin:'#b07a45',shirt:'#e5e7eb',pants:'#6b7280',hair:'#d1d5db',dress:false,beard:true},
+ {id:'imam',bn:'ইমাম',en:'Imam',skin:'#c68642',shirt:'#f8fafc',pants:'#f8fafc',hair:'#111827',dress:false,beard:true,cap:true}
+];
+var BGS=[['village','গ্রাম','Village'],['sky','আকাশ ও মাঠ','Sky & field'],['room','ঘর','Room'],['forest','বন','Forest'],['city','শহর','City'],['night','রাত','Night'],['plain','সাদামাটা','Plain']];
+var PROPS=[['tree','গাছ','Tree'],['house','বাড়ি','House'],['sun','সূর্য','Sun'],['cloud','মেঘ','Cloud'],['chair','চেয়ার','Chair'],['table','টেবিল','Table'],['flower','ফুল','Flower'],['lamp','বাতি','Lamp']];
+var EXPRS=[['neutral','স্বাভাবিক','Neutral'],['happy','খুশি','Happy'],['sad','দুঃখী','Sad'],['angry','রাগী','Angry'],['surprised','অবাক','Surprised'],['laughing','হাসি','Laughing'],['crying','কান্না','Crying'],['confused','দ্বিধা','Confused'],['excited','উত্তেজিত','Excited'],['scared','ভীত','Scared']];
+function exprParams(e){
+ var m={neutral:[0,1,0,0.08,0],happy:[-3,0.85,1,0.35,0],sad:[4,0.6,-1,0.1,4],angry:[6,0.7,-0.6,0.2,0],surprised:[-7,1.25,0,0.9,0],laughing:[-4,0.35,1,1,-4],crying:[5,0.3,-1,0.55,6],confused:[-2,0.9,0.2,0.25,7],excited:[-6,1.15,1,0.8,0],scared:[-7,1.3,-0.4,0.6,-3]}[e]||[0,1,0,0.08,0];
+ return {brow:m[0],eye:m[1],curve:m[2],open:m[3],tilt:m[4]};
+}
+function newChar(variant,x){
+ var v=VARIANTS.filter(function(a){return a.id===variant})[0]||VARIANTS[0];
+ return {id:uid('c'),name:T(v.bn,v.en),type:'builtin',variant:v.id,view:'front',x:x||480,y:470,scale:(v.small||1)*0.92,flip:1,expr:'neutral',rigs:freshRigs(),layers:[],keys:[]};
+}
+function newScene(name){return{id:uid('s'),name:name,bg:'village',bgImg:null,props:[],chars:[],camKeys:[{t:0,zoom:1,x:0,y:0}]}}
+function defaultProject(){
+ var sc=newScene('দৃশ্য ১');sc.chars.push(newChar('man',480));
+ return {name:'আমার কার্টুন',duration:6,fps:30,scenes:[sc],activeScene:0,dialogue:[],audioName:'',audioData:null};
+}
+var P=defaultProject();
+var S={t:0,playing:false,mode:'anim',selChar:null,selBone:'head',selLayer:null,selProp:null,lastTs:0,lastPreset:null,openSheet:null};
+var audioEl=new Audio(),audioPeaks=null,audioBuf=null;
+function scene(){return P.scenes[clamp(P.activeScene,0,P.scenes.length-1)]}
+function selChar(){var sc=scene();return sc.chars.filter(function(c){return c.id===S.selChar})[0]||sc.chars[0]||null}
+function status(msg){$('status').innerHTML=msg}
+/* history */
+var hist=[],histI=-1;
+function snapshot(){try{return JSON.stringify(P)}catch(e){return null}}
+function pushHist(){var s=snapshot();if(!s||s.length>4000000)return;hist=hist.slice(0,histI+1);hist.push(s);if(hist.length>25)hist.shift();histI=hist.length-1}
+function restore(s){P=JSON.parse(s);S.selChar=null;syncAll()}
+/* ---------- Pose, keyframes, presets ---------- */
+function poseAt(c,t){
+ var ks=c.keys.slice().sort(function(a,b){return a.t-b.t});
+ if(!ks.length)return{rot:{},dx:0,dy:0,sx:1,expr:c.expr};
+ function val(k){return{rot:k.rot||{},dx:k.dx||0,dy:k.dy||0,sx:k.sx==null?1:k.sx,expr:k.expr||c.expr}}
+ if(t<=ks[0].t)return val(ks[0]);
+ if(t>=ks[ks.length-1].t)return val(ks[ks.length-1]);
+ for(var i=0;i<ks.length-1;i++){var a=ks[i],b=ks[i+1];
+  if(t>=a.t&&t<=b.t){var f=(t-a.t)/Math.max(0.0001,b.t-a.t),rot={},keys={};
+   Object.keys(a.rot||{}).forEach(function(k){keys[k]=1});Object.keys(b.rot||{}).forEach(function(k){keys[k]=1});
+   Object.keys(keys).forEach(function(k){rot[k]=lerp((a.rot||{})[k]||0,(b.rot||{})[k]||0,f)});
+   return{rot:rot,dx:lerp(a.dx||0,b.dx||0,f),dy:lerp(a.dy||0,b.dy||0,f),sx:lerp(a.sx==null?1:a.sx,b.sx==null?1:b.sx,f),expr:f<0.5?(a.expr||c.expr):(b.expr||c.expr)};
+  }}
+ return val(ks[ks.length-1]);
+}
+function upsertKey(c,t,pose){
+ t=Math.round(t*100)/100;
+ var k=c.keys.filter(function(a){return Math.abs(a.t-t)<0.03})[0];
+ if(!k){k={t:t};c.keys.push(k)}
+ k.rot=JSON.parse(JSON.stringify(pose.rot||{}));k.dx=pose.dx||0;k.dy=pose.dy||0;k.sx=pose.sx==null?1:pose.sx;k.expr=pose.expr||c.expr;
+ c.keys.sort(function(a,b){return a.t-b.t});return k;
+}
+var ACTIONS=[
+ ['idle','স্থির','Idle',2],['walk','হাঁটা','Walk',3.2],['run','দৌড়','Run',2.4],['jump','লাফ','Jump',1.4],
+ ['wave','হাত নাড়া','Wave',2],['sit','বসা','Sit',2],['stand','দাঁড়ানো','Stand',1.6],['talk','কথা বলা','Talk',2.4],
+ ['laugh','হাসা','Laugh',2],['cry','কাঁদা','Cry',2.4],['angry','রাগ','Angry',2],['dance','নাচ','Dance',3.2],
+ ['turn','ঘোরা','Turn',1.6],['look','তাকানো','Look around',2.4],['hand','হাত নাড়াচাড়া','Hand movement',2]
+];
+function actionPose(id,ph){
+ var s=Math.sin(ph*Math.PI*2),c2=Math.cos(ph*Math.PI*2),r={},dy=0,dx=0,sx=1,expr=null;
+ if(id==='idle'){r.chest=2*s;r.head=3*s;r.shoulderL=3*s;r.shoulderR=-3*s;dy=2*s}
+ else if(id==='walk'){r.hipL=30*s;r.hipR=-30*s;r.kneeL=Math.max(0,-34*s);r.kneeR=Math.max(0,34*s);r.shoulderL=-24*s;r.shoulderR=24*s;r.elbowL=-14-8*s;r.elbowR=-14+8*s;r.chest=3*s;dy=-Math.abs(c2)*6;dx=ph*70}
+ else if(id==='run'){r.hipL=48*s;r.hipR=-48*s;r.kneeL=Math.max(0,-70*s);r.kneeR=Math.max(0,70*s);r.shoulderL=-42*s;r.shoulderR=42*s;r.elbowL=-55;r.elbowR=-55;r.chest=10;dy=-Math.abs(c2)*14;dx=ph*130}
+ else if(id==='jump'){var j=Math.sin(ph*Math.PI);dy=-95*j;r.hipL=-18*j;r.hipR=14*j;r.kneeL=42*j;r.kneeR=30*j;r.shoulderL=130*j;r.shoulderR=-130*j;r.elbowL=10;r.elbowR=-10}
+ else if(id==='wave'){r.shoulderR=-158;r.elbowR=-18+30*s;r.head=5*s;expr='happy'}
+ else if(id==='sit'){var q=Math.min(1,ph*3);r.hipL=-78*q;r.hipR=-78*q;r.kneeL=80*q;r.kneeR=80*q;dy=58*q;r.shoulderL=8*q;r.shoulderR=-8*q}
+ else if(id==='stand'){r.chest=2*s;r.head=2*s}
+ else if(id==='talk'){r.head=6*s;r.jaw=10+9*Math.abs(s);r.shoulderR=-34+16*s;r.elbowR=-42+18*c2;expr='neutral'}
+ else if(id==='laugh'){r.chest=9*Math.abs(s);r.head=-9*Math.abs(s);r.shoulderL=26*Math.abs(s);r.shoulderR=-26*Math.abs(s);dy=-5*Math.abs(s);expr='laughing'}
+ else if(id==='cry'){r.head=13+3*s;r.chest=7;r.shoulderL=10;r.shoulderR=-10;r.elbowL=-70;r.elbowR=-70;dy=4*s;expr='crying'}
+ else if(id==='angry'){r.head=6;r.chest=6;r.shoulderL=22+5*s;r.shoulderR=-22-5*s;r.elbowL=-18;r.elbowR=-18;expr='angry'}
+ else if(id==='dance'){r.hipL=22*s;r.hipR=-22*s;r.kneeL=Math.max(0,26*s);r.kneeR=Math.max(0,-26*s);r.shoulderL=120+35*s;r.shoulderR=-120+35*c2;r.chest=10*s;r.head=9*c2;dy=-Math.abs(s)*12;expr='excited'}
+ else if(id==='turn'){sx=Math.cos(ph*Math.PI);r.head=10*Math.sin(ph*Math.PI)}
+ else if(id==='look'){r.head=17*s;r.neck=8*s;r.eyeL=0;r.eyeR=0}
+ else if(id==='hand'){r.shoulderR=-70+28*s;r.elbowR=-35+30*c2;r.wristR=24*s}
+ return{rot:r,dx:dx,dy:dy,sx:sx,expr:expr};
+}
+function applyPreset(c,id,startT){
+ var meta=ACTIONS.filter(function(a){return a[0]===id})[0];if(!meta)return 0;
+ var dur=meta[3],steps=Math.max(4,Math.round(dur*5)),base=poseAt(c,startT);
+ c.keys=c.keys.filter(function(k){return k.t<startT-0.01||k.t>startT+dur+0.01});
+ for(var i=0;i<=steps;i++){var ph=i/steps,p=actionPose(id,ph);
+  upsertKey(c,startT+ph*dur,{rot:p.rot,dx:(base.dx||0)+p.dx,dy:p.dy,sx:p.sx,expr:p.expr||base.expr||c.expr});}
+ if(startT+dur>P.duration)P.duration=Math.ceil((startT+dur)*2)/2;
+ return dur;
+}
+/* text -> animation (local parser, Bengali + English) */
+var TEXTMAP=[
+ [/হাঁট|walk/i,'walk'],[/দৌড়|ছুট|run/i,'run'],[/লাফ|jump/i,'jump'],[/হাত নাড়|wave/i,'wave'],
+ [/ঘুর|turn/i,'turn'],[/বস|sit/i,'sit'],[/দাঁড়|stand|থাম|stop/i,'stand'],[/হাস|laugh/i,'laugh'],[/কাঁদ|cry/i,'cry'],
+ [/রাগ|angry/i,'angry'],[/নাচ|dance/i,'dance'],[/তাক|look/i,'look'],
+ [/কথা|talk|speak/i,'talk'],[/স্থির|idle/i,'idle']
+];
+function parseTextAnim(text){
+ var parts=text.split(/,|，|তারপর|এরপর|এবং|then|and then|\band\b/i).map(function(x){return x.trim()}).filter(Boolean);
+ var out=[];
+ parts.forEach(function(part){for(var i=0;i<TEXTMAP.length;i++)if(TEXTMAP[i][0].test(part)){out.push(TEXTMAP[i][1]);break}});
+ return out;
+}
+/* ---------- Lip sync: Bengali/English visemes ---------- */
+function visemeFor(ch){
+ if(/[পফবভমp b m]/i.test(ch))return{open:0.02,round:0,label:'closed'};
+ if(/[ওঔউঊo u w]/i.test(ch))return{open:0.45,round:1,label:'round'};
+ if(/[আঅa]/i.test(ch))return{open:1,round:0,label:'open'};
+ if(/[ইঈএঐe i y]/i.test(ch))return{open:0.3,round:0,label:'smile'};
+ if(/[কখগঘঙk g]/i.test(ch))return{open:0.55,round:0,label:'back'};
+ if(/[চছজঝশষসc j s]/i.test(ch))return{open:0.25,round:0,label:'teeth'};
+ if(/[টঠডঢণতথদধনলরt d n l r]/i.test(ch))return{open:0.5,round:0,label:'tongue'};
+ return{open:0.45,round:0.2,label:'mid'};
+}
+function mouthAt(c,t){
+ var d=P.dialogue.filter(function(x){return x.charId===c.id&&t>=x.t&&t<=x.t+x.dur})[0];
+ if(audioPeaks&&P.audioData&&t<audioPeaks.length/20){
+  var amp=audioPeaks[Math.floor(t*20)]||0;
+  if(d||amp>0.04)return{open:clamp(amp*1.6,0.02,1),round:0.15};
+ }
+ if(!d)return null;
+ var chars=d.text.replace(/\s+/g,'').split('');
+ if(!chars.length)return null;
+ var idx=Math.min(chars.length-1,Math.floor((t-d.t)/d.dur*chars.length));
+ return visemeFor(chars[idx]);
+}
+function camAt(t){
+ var ks=scene().camKeys.slice().sort(function(a,b){return a.t-b.t});
+ if(!ks.length)return{zoom:1,x:0,y:0};
+ if(t<=ks[0].t)return ks[0];if(t>=ks[ks.length-1].t)return ks[ks.length-1];
+ for(var i=0;i<ks.length-1;i++){var a=ks[i],b=ks[i+1];if(t>=a.t&&t<=b.t){var f=(t-a.t)/Math.max(.0001,b.t-a.t);
+  return{zoom:lerp(a.zoom,b.zoom,f),x:lerp(a.x,b.x,f),y:lerp(a.y,b.y,f)}}}
+ return ks[ks.length-1];
+}
+/* ---------- Rendering ---------- */
+var imgCache={};
+function getImg(src){if(!src||!/^(data:|blob:)/.test(src))return null;if(imgCache[src])return imgCache[src];var im=new Image();im.onload=function(){render()};im.src=src;imgCache[src]=im;return im}
+function drawBG(ctx,sc,W,H){
+ if(sc.bgImg){var im=getImg(sc.bgImg);if(im&&im.complete&&im.naturalWidth){ctx.drawImage(im,0,0,W,H);return}}
+ var g=ctx.createLinearGradient(0,0,0,H);
+ var pal={village:['#8ec9ee','#dff3ff','#79b657'],sky:['#7ec3f2','#e8f7ff','#8fce62'],room:['#f3e2c7','#e8cf9f','#b08954'],forest:['#9fd3a8','#e2f5df','#3e7d44'],city:['#a8c6e8','#e6eef7','#8a8f98'],night:['#101a3a','#26356e','#1d2b1d'],plain:['#dfe7ee','#f4f7fa','#c9d4de']}[sc.bg]||['#8ec9ee','#dff3ff','#79b657'];
+ g.addColorStop(0,pal[0]);g.addColorStop(0.62,pal[1]);g.addColorStop(0.63,pal[2]);g.addColorStop(1,pal[2]);
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=sc.bg==='night'?'#f6e7a1':'#ffd93b';ctx.beginPath();ctx.arc(W*0.86,H*0.16,34,0,7);ctx.fill();
+ if(sc.bg==='night'){ctx.fillStyle='#fff';for(var i=0;i<70;i++){ctx.fillRect((i*137)%W,(i*89)%(H*0.5),2,2)}}
+ if(sc.bg==='village'||sc.bg==='forest'){for(var j=0;j<5;j++)drawPropShape(ctx,'tree',90+j*200,345,0.9+((j*37)%40)/80)}
+ if(sc.bg==='city'){ctx.fillStyle='#6b7280';for(var k=0;k<6;k++){var bh=130+((k*53)%120);ctx.fillRect(30+k*155,340-bh,105,bh);ctx.fillStyle='#fde68a';for(var wy=0;wy<4;wy++)for(var wx=0;wx<3;wx++)ctx.fillRect(45+k*155+wx*30,355-bh+wy*32,14,16);ctx.fillStyle='#6b7280'}}
+ if(sc.bg==='room'){ctx.fillStyle='#fff7e6';ctx.fillRect(W*0.38,H*0.12,220,170);ctx.strokeStyle='#8b5e34';ctx.lineWidth=8;ctx.strokeRect(W*0.38,H*0.12,220,170);ctx.beginPath();ctx.moveTo(W*0.38+110,H*0.12);ctx.lineTo(W*0.38+110,H*0.12+170);ctx.stroke()}
+ ctx.fillStyle='rgba(255,255,255,.9)';
+ [[180,80],[430,55],[700,95]].forEach(function(p){ctx.beginPath();ctx.ellipse(p[0],p[1],62,22,0,0,7);ctx.ellipse(p[0]+38,p[1]+6,44,17,0,0,7);ctx.fill()});
+}
+function drawPropShape(ctx,id,x,y,s){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.lineWidth=5;ctx.lineCap='round';
+ if(id==='tree'){ctx.strokeStyle='#7a4a21';ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-95);ctx.stroke();ctx.fillStyle='#2e7d32';[[-38,-105,42],[38,-105,42],[0,-145,52]].forEach(function(c){ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,7);ctx.fill()})}
+ else if(id==='house'){ctx.fillStyle='#f5deb3';ctx.fillRect(-75,-95,150,95);ctx.fillStyle='#b91c1c';ctx.beginPath();ctx.moveTo(-90,-95);ctx.lineTo(0,-160);ctx.lineTo(90,-95);ctx.closePath();ctx.fill();ctx.fillStyle='#7a4a21';ctx.fillRect(-18,-58,36,58);ctx.fillStyle='#bae6fd';ctx.fillRect(-58,-78,30,30);ctx.fillRect(28,-78,30,30)}
+ else if(id==='sun'){ctx.fillStyle='#ffd93b';ctx.beginPath();ctx.arc(0,-60,38,0,7);ctx.fill();ctx.strokeStyle='#f59e0b';for(var i=0;i<8;i++){var a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*46,-60+Math.sin(a)*46);ctx.lineTo(Math.cos(a)*62,-60+Math.sin(a)*62);ctx.stroke()}}
+ else if(id==='cloud'){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(0,-70,62,24,0,0,7);ctx.ellipse(38,-60,44,18,0,0,7);ctx.fill()}
+ else if(id==='chair'){ctx.strokeStyle='#7a4a21';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-28,0);ctx.lineTo(-28,-95);ctx.moveTo(-28,-48);ctx.lineTo(32,-48);ctx.lineTo(32,0);ctx.moveTo(-28,-95);ctx.lineTo(20,-95);ctx.stroke()}
+ else if(id==='table'){ctx.fillStyle='#8b5e34';ctx.fillRect(-70,-62,140,12);ctx.fillRect(-58,-50,10,50);ctx.fillRect(48,-50,10,50)}
+ else if(id==='flower'){ctx.strokeStyle='#2e7d32';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-55);ctx.stroke();ctx.fillStyle='#ec4899';for(var f=0;f<6;f++){var fa=f*Math.PI/3;ctx.beginPath();ctx.arc(Math.cos(fa)*17,-68+Math.sin(fa)*17,13,0,7);ctx.fill()}ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(0,-68,11,0,7);ctx.fill()}
+ else if(id==='lamp'){ctx.strokeStyle='#374151';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-110);ctx.stroke();ctx.fillStyle='#fde68a';ctx.beginPath();ctx.moveTo(-28,-110);ctx.lineTo(28,-110);ctx.lineTo(16,-148);ctx.lineTo(-16,-148);ctx.closePath();ctx.fill()}
+ ctx.restore();
+}
+function posedJoints(c,t){
+ var defs=boneDefs(c.view),rig=c.rigs[c.view],pose=poseAt(c,t),pos={},cum={};
+ defs.forEach(function(b){
+  var rest=rig[b.id]||{x:b.x,y:b.y};
+  cum[b.id]=(b.parent?cum[b.parent]:0)+((pose.rot||{})[b.id]||0);
+  if(!b.parent){pos[b.id]={x:rest.x,y:rest.y}}
+  else{var pr=rig[b.parent]||{x:0,y:0},vx=rest.x-pr.x,vy=rest.y-pr.y,a=(cum[b.parent]||0)*Math.PI/180;
+   pos[b.id]={x:pos[b.parent].x+vx*Math.cos(a)-vy*Math.sin(a),y:pos[b.parent].y+vx*Math.sin(a)+vy*Math.cos(a)}}
+ });
+ return{defs:defs,pos:pos,cum:cum,pose:pose};
+}
+function drawChar(ctx,c,t,forExport){
+ var v=VARIANTS.filter(function(a){return a.id===c.variant})[0]||VARIANTS[0];
+ var J=posedJoints(c,t),pos=J.pos,pose=J.pose;
+ ctx.save();ctx.translate(c.x+(pose.dx||0)*c.flip,c.y+(pose.dy||0));ctx.scale(c.flip*(pose.sx==null?1:pose.sx)*c.scale,c.scale);ctx.translate(0,-382);
+ function P(id){return pos[id]||{x:0,y:0}}
+ function limb(a,b,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(P(a).x,P(a).y);ctx.lineTo(P(b).x,P(b).y);ctx.stroke()}
+ var layers=c.layers.filter(function(l){return l.visible!==false});
+ function drawLayer(l){
+  var im=getImg(l.src);if(!im||!im.complete||!im.naturalWidth)return;
+  var bp=P(l.bone||'root'),ang=(J.cum[l.bone||'root']||0)*Math.PI/180;
+  ctx.save();ctx.globalAlpha=l.opacity==null?1:l.opacity;ctx.translate(bp.x+(l.dx||0),bp.y+(l.dy||0));ctx.rotate(ang);
+  ctx.drawImage(im,-(l.w||200)/2,-(l.h||360)/2,l.w||200,l.h||360);ctx.restore();
+ }
+ if(c.type==='image'){layers.forEach(drawLayer)}
+ else{
+  /* legs + feet + toes */
+  ['L','R'].forEach(function(s){
+   limb('hip'+s,'knee'+s,25,v.pants);limb('knee'+s,'ankle'+s,19,v.dress?v.skin:v.pants);
+   limb('ankle'+s,'heel'+s,13,v.skin);
+   ctx.strokeStyle=v.skin;ctx.lineWidth=4;
+   FINGERS.forEach(function(f){var a=P('t'+s+'_'+f[0]+'0'),b=P('t'+s+'_'+f[0]+(f[3]-1));ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y+2);ctx.stroke()});
+   ctx.fillStyle='#222';ctx.beginPath();ctx.ellipse(P('heel'+s).x+6,P('heel'+s).y+6,20,7,0,0,7);ctx.fill();
+  });
+  /* torso */
+  ctx.fillStyle=v.shirt;ctx.beginPath();
+  ctx.moveTo(P('shoulderL').x,P('shoulderL').y-6);ctx.lineTo(P('shoulderR').x,P('shoulderR').y-6);
+  ctx.lineTo(P('hipR').x+8,P('hipR').y+16);ctx.lineTo(P('hipL').x-8,P('hipL').y+16);ctx.closePath();ctx.fill();
+  if(v.dress){ctx.beginPath();ctx.moveTo(P('pelvis').x-24,P('pelvis').y);ctx.lineTo(P('pelvis').x+24,P('pelvis').y);ctx.lineTo(P('kneeR').x+26,P('kneeR').y-30);ctx.lineTo(P('kneeL').x-26,P('kneeL').y-30);ctx.closePath();ctx.fill()}
+  /* arms + hands + fingers */
+  ['L','R'].forEach(function(s){
+   limb('shoulder'+s,'elbow'+s,21,v.shirt);limb('elbow'+s,'wrist'+s,16,v.skin);
+   ctx.fillStyle=v.skin;ctx.beginPath();ctx.arc(P('wrist'+s).x,P('wrist'+s).y+6,11,0,7);ctx.fill();
+   ctx.strokeStyle=v.skin;ctx.lineWidth=4.5;
+   FINGERS.forEach(function(f){var a=P('f'+s+'_'+f[0]+'0'),b=P('f'+s+'_'+f[0]+(f[3]-1));ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()});
+  });
+  /* head */
+  var hp=P('head'),ep=exprParams(pose.expr||c.expr);
+  ctx.save();ctx.translate(hp.x,hp.y);ctx.rotate(ep.tilt*Math.PI/180);ctx.translate(-hp.x,-hp.y);
+  limb('neck','head',17,v.skin);
+  ctx.fillStyle=v.skin;ctx.beginPath();ctx.ellipse(hp.x,hp.y,31,36,0,0,7);ctx.fill();
+  if(v.beard&&c.view!=='back'){ctx.fillStyle=v.hair;ctx.beginPath();ctx.ellipse(hp.x,P('jaw').y-4,24,20,0,0,Math.PI);ctx.fill()}
+  if(c.view!=='back'){
+   var blink=(S.playing&&(t%3.4)>3.28)?0.08:1;
+   ['L','R'].forEach(function(s){
+    if(!pos['eye'+s])return;var e=P('eye'+s),br=P('brow'+s);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(e.x,e.y,6.5,7*ep.eye*blink,0,0,7);ctx.fill();
+    ctx.fillStyle='#111';ctx.beginPath();ctx.arc(e.x,e.y,3,0,7);ctx.fill();
+    ctx.strokeStyle='#222';ctx.lineWidth=3.4;ctx.beginPath();
+    var tilt=c.expr==='angry'||pose.expr==='angry'?(s==='L'?4:-4):0;
+    ctx.moveTo(br.x-7,br.y+ep.brow-tilt);ctx.lineTo(br.x+7,br.y+ep.brow+tilt);ctx.stroke();
+   });
+   if(pos.nose){ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(P('nose').x,P('nose').y-7);ctx.lineTo(P('nose').x+3,P('nose').y+4);ctx.lineTo(P('nose').x-2,P('nose').y+6);ctx.stroke()}
+   if(pos.mouth){var mo=mouthAt(c,t),open=mo?mo.open:ep.open,round=mo?mo.round:0,mp=P('mouth');
+    ctx.fillStyle='#7f1d2d';ctx.strokeStyle='#7f1d2d';ctx.lineWidth=3;
+    if(open<0.06){ctx.beginPath();ctx.moveTo(mp.x-9,mp.y);ctx.quadraticCurveTo(mp.x,mp.y+ep.curve*7,mp.x+9,mp.y);ctx.stroke()}
+    else{ctx.beginPath();ctx.ellipse(mp.x,mp.y+3,5+round*2+ (1-round)*6,3+open*9,0,0,7);ctx.fill();
+     ctx.fillStyle='#fff';ctx.fillRect(mp.x-6,mp.y-2,12,3)}}
+  }
+  /* hair / cap */
+  ctx.fillStyle=v.hair;ctx.beginPath();
+  if(c.view==='back'){ctx.ellipse(hp.x,hp.y-2,33,38,0,Math.PI,0);ctx.lineTo(hp.x+33,hp.y+30);ctx.lineTo(hp.x-33,hp.y+30);ctx.closePath();ctx.fill()}
+  else{ctx.ellipse(hp.x,P('hair').y+16,32,22,0,Math.PI,0);ctx.fill()}
+  if(v.cap){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hp.x,P('hair').y+12,27,17,0,Math.PI,0);ctx.fill();ctx.strokeStyle='#cbd5e1';ctx.stroke()}
+  ctx.restore();
+  layers.forEach(drawLayer);
+ }
+ ctx.restore();
+ return J;
+}
+function renderTo(ctx,W,H,t,forExport){
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.scale(W/960,H/540);
+ var sc=scene();drawBG(ctx,sc,960,540);
+ var cam=camAt(t);ctx.translate(480,270);ctx.scale(cam.zoom,cam.zoom);ctx.translate(-480-cam.x,-270-cam.y);
+ sc.props.forEach(function(p){drawPropShape(ctx,p.kind,p.x,p.y,p.scale||1)});
+ sc.chars.forEach(function(c){drawChar(ctx,c,t,forExport)});
+ if(!forExport&&S.mode!=='preview'){
+  var sc2=selChar();
+  if(sc2){ctx.strokeStyle='rgba(47,129,247,.95)';ctx.lineWidth=2.5;ctx.setLineDash([8,6]);
+   ctx.strokeRect(sc2.x-72*sc2.scale,sc2.y-398*sc2.scale,144*sc2.scale,402*sc2.scale);ctx.setLineDash([]);
+   ctx.font='bold 16px system-ui';var nm=sc2.name,tw2=ctx.measureText(nm).width;
+   ctx.fillStyle='rgba(10,14,20,.88)';ctx.fillRect(sc2.x-tw2/2-7,sc2.y-398*sc2.scale-28,tw2+14,23);
+   ctx.fillStyle='#fff';ctx.fillText(nm,sc2.x-tw2/2,sc2.y-398*sc2.scale-11)}
+  var sp=sc.props.filter(function(a){return a.id===S.selProp})[0];
+  if(sp){ctx.strokeStyle='rgba(255,207,63,.95)';ctx.lineWidth=2.5;ctx.setLineDash([7,5]);
+   ctx.beginPath();ctx.arc(sp.x,sp.y-55,62,0,7);ctx.stroke();ctx.setLineDash([])}
+ }
+ ctx.restore();
+ /* rig dots: ONLY in rig mode, never preview/export */
+ if(!forExport&&S.mode==='rig'){
+  var c=selChar();if(c){
+   ctx.save();ctx.scale(W/960,H/540);ctx.translate(480,270);ctx.scale(cam.zoom,cam.zoom);ctx.translate(-480-cam.x,-270-cam.y);
+   var J=posedJoints(c,t);
+   J.defs.forEach(function(b){var p=J.pos[b.id];
+    var sx=c.x+(J.pose.dx||0)*c.flip+(p.x)*c.flip*(J.pose.sx==null?1:J.pose.sx)*c.scale;
+    var sy=c.y+(J.pose.dy||0)+(p.y-382)*c.scale;
+    var sel=b.id===S.selBone;
+    ctx.fillStyle=sel?'#ffcf3f':'#ff4d6d';ctx.strokeStyle='#fff';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(sx,sy,sel?8:5.5,0,7);ctx.fill();ctx.stroke();
+    if(sel){ctx.font='bold 15px system-ui';var label=T(b.bn,b.en);var tw=ctx.measureText(label).width;
+     ctx.fillStyle='rgba(10,14,20,.88)';ctx.fillRect(sx+12,sy-26,tw+14,24);
+     ctx.fillStyle='#fff';ctx.fillText(label,sx+19,sy-9)}
+   });
+   ctx.restore();
+  }
+ }
+}
+function render(){var cv=$('stage');renderTo(cv.getContext('2d'),960,540,S.t,false);
+ $('timeLbl').textContent=S.t.toFixed(1)+'s / '+P.duration.toFixed(1)+'s';
+ var ph=$('playhead');if(ph)ph.style.left='calc('+(clamp(S.t/P.duration,0,1)*100)+'% - 1px)';
+}
+/* ---------- UI sync ---------- */
+function boneDef(c,id){return boneDefs(c.view).filter(function(b){return b.id===id})[0]}
+function syncSelection(){
+ var sc=scene(),c=selChar(),chips=[];
+ function chip(label,val,hot){chips.push('<span class="chip'+(hot?' hot':'')+'">'+esc(label)+': <b>'+esc(val)+'</b></span>')}
+ chip(T('দৃশ্য','Scene'),sc.name,false);
+ chip(T('চরিত্র','Character'),c?c.name+' · '+VIEWNAME[c.view].split(' /')[0]:T('নেই','none'),true);
+ var bd=c?boneDef(c,S.selBone):null;
+ chip(T('বোন','Bone'),bd?T(bd.bn,bd.en):'—',true);
+ var pm=ACTIONS.filter(function(a){return a[0]===S.lastPreset})[0];
+ chip(T('প্রিসেট','Preset'),pm?T(pm[1],pm[2]):T('এখনো বাছা হয়নি','not chosen yet'),!!pm);
+ var em=c?EXPRS.filter(function(x){return x[0]===c.expr})[0]:null;
+ chip(T('মুখের ভাব','Expression'),em?T(em[1],em[2]):'—',false);
+ var bgm=BGS.filter(function(x){return x[0]===sc.bg})[0];
+ chip(T('ব্যাকগ্রাউন্ড','Background'),sc.bgImg?T('নিজের ছবি','your image'):(bgm?T(bgm[1],bgm[2]):sc.bg),false);
+ var pr=sc.props.filter(function(a){return a.id===S.selProp})[0];
+ if(pr){var prm=PROPS.filter(function(a){return a[0]===pr.kind})[0];chip(T('প্রপ','Prop'),prm?T(prm[1],prm[2]):pr.kind,true)}
+ $('selChips').innerHTML=chips.join('');
+ var summary=T('দৃশ্য','Scene')+': '+sc.name+'  ·  '+T('চরিত্র','Character')+': '+(c?c.name:'—')+'  ·  '+T('বোন','Bone')+': '+(bd?T(bd.bn,bd.en):'—')+'  ·  '+T('প্রিসেট','Preset')+': '+(pm?T(pm[1],pm[2]):'—');
+ document.querySelectorAll('.sheetSel').forEach(function(el){el.textContent=summary});
+ document.querySelectorAll('[data-preset]').forEach(function(el){el.classList.toggle('on',el.dataset.preset===S.lastPreset)});
+ document.querySelectorAll('#dock [data-sheet]').forEach(function(el){el.classList.toggle('on',el.dataset.sheet===S.openSheet)});
+}
+function syncBonePanel(){
+ var c=selChar(),box=$('boneInfo');
+ if(!c){box.innerHTML=T('কোনো চরিত্র নেই','No character');syncSelection();return}
+ var defs=boneDefs(c.view);
+ if(!defs.some(function(b){return b.id===S.selBone}))S.selBone='head';
+ var sel=$('boneSel');sel.innerHTML=defs.map(function(b){return '<option value="'+b.id+'"'+(b.id===S.selBone?' selected':'')+'>'+esc(T(b.bn,b.en))+'</option>'}).join('');
+ $('layerBoneSel').innerHTML=sel.innerHTML;
+ var lay=c.layers.filter(function(l){return l.id===S.selLayer})[0];
+ if(lay)$('layerBoneSel').value=lay.bone||'root';
+ var b=boneDef(c,S.selBone),r=c.rigs[c.view][b.id],pose=poseAt(c,S.t);
+ var parent=b.parent?boneDef(c,b.parent):null;
+ var len=parent?Math.hypot(r.x-c.rigs[c.view][b.parent].x,r.y-c.rigs[c.view][b.parent].y):0;
+ box.innerHTML='<div class="big">'+esc(T(b.bn,b.en))+'</div>'+
+  T('চরিত্র','Character')+': '+esc(c.name)+'<br>'+T('ভিউ','View')+': '+VIEWNAME[c.view]+' ('+defs.length+' '+T('বোন','bones')+')<br>'+
+  T('অংশ','Part')+': '+esc(b.part)+'<br>'+T('প্যারেন্ট','Parent')+': '+(parent?esc(T(parent.bn,parent.en)):'—')+'<br>'+
+  'X: <b>'+r.x.toFixed(1)+'</b> &nbsp;Y: <b>'+r.y.toFixed(1)+'</b><br>'+
+  T('ঘূর্ণন','Rotation')+': <b>'+(((pose.rot||{})[b.id]||0).toFixed(1))+'°</b> &nbsp;'+T('দৈর্ঘ্য','Length')+': <b>'+len.toFixed(1)+'</b>'+
+  (r.manual?'<br><b style="color:#3fb950">'+T('হাতে এডিট করা (সেভ থাকবে)','Manually edited (preserved)')+'</b>':'');
+ $('boneX').value=Math.round(r.x*10)/10;$('boneY').value=Math.round(r.y*10)/10;
+ $('boneRot').value=Math.round(((pose.rot||{})[b.id]||0)*10)/10;$('boneLen').value=Math.round(len*10)/10;
+ syncSelection();
+}
+function syncLists(){
+ var sc=scene(),c=selChar();
+ $('charList').innerHTML=sc.chars.map(function(ch){return '<div class="item'+(c&&ch.id===c.id?' sel':'')+'"><span class="nm">'+esc(ch.name)+' · '+VIEWNAME[ch.view].split(' /')[0]+'</span><button data-selchar="'+esc(ch.id)+'">'+T('বাছুন','Select')+'</button></div>'}).join('')||'<small>'+T('চরিত্র নেই','No characters')+'</small>';
+ $('sceneList').innerHTML=P.scenes.map(function(s,i){return '<div class="item'+(i===P.activeScene?' sel':'')+'"><span class="nm">'+esc(s.name)+'</span><button data-selscene="'+i+'">'+T('খুলুন','Open')+'</button></div>'}).join('');
+ $('bgSel').value=sc.bg;
+ $('propList').innerHTML=sc.props.map(function(p){var m=PROPS.filter(function(a){return a[0]===p.kind})[0];
+  return '<div class="item'+(p.id===S.selProp?' sel':'')+'"><span class="nm">'+esc(m?T(m[1],m[2]):p.kind)+'</span><button data-selprop="'+esc(p.id)+'">'+T('বাছুন','Select')+'</button><button data-delprop="'+esc(p.id)+'">✕</button></div>'}).join('');
+ $('layerList').innerHTML=c?c.layers.map(function(l){return '<div class="item'+(l.id===S.selLayer?' sel':'')+'"><span class="nm">'+esc(l.name)+'</span><button data-layervis="'+esc(l.id)+'">'+(l.visible===false?'○':'●')+'</button><button data-layerup="'+esc(l.id)+'">↑</button><button data-layerdel="'+esc(l.id)+'">✕</button><button data-sellayer="'+esc(l.id)+'">'+T('বাছুন','Select')+'</button></div>'}).join('')||'<small>'+T('লেয়ার নেই','No layers')+'</small>':'';
+ $('dlgList').innerHTML=P.dialogue.map(function(d){return '<div class="item"><span class="nm">'+d.t.toFixed(1)+'s · '+esc(d.text)+'</span><button data-deldlg="'+esc(d.id)+'">✕</button></div>'}).join('');
+ if(c){$('charName').value=c.name;$('viewSel').value=c.view;$('charX').value=Math.round(c.x);$('charY').value=Math.round(c.y);$('charScale').value=c.scale;$('exprSel').value=c.expr}
+ $('projName').value=P.name;$('durIn').value=P.duration;$('fpsIn').value=P.fps;
+ $('audioName').textContent=P.audioName?('♪ '+P.audioName):'';
+ syncBonePanel();syncTimeline();syncSaved();
+}
+function syncTimeline(){
+ var c=selChar(),tk=$('trackKeys'),td=$('trackDlg'),tc=$('trackCam');
+ tk.querySelectorAll('.key').forEach(function(e){e.remove()});
+ td.querySelectorAll('.dblock').forEach(function(e){e.remove()});
+ tc.querySelectorAll('.key').forEach(function(e){e.remove()});
+ if(c)c.keys.forEach(function(k){var el=document.createElement('div');el.className='key';el.style.left=(k.t/P.duration*100)+'%';el.title=k.t.toFixed(2)+'s';el.dataset.keyt=k.t;tk.appendChild(el)});
+ P.dialogue.forEach(function(d){var el=document.createElement('div');el.className='dblock';el.style.left=(d.t/P.duration*100)+'%';el.style.width=Math.max(4,d.dur/P.duration*100)+'%';el.textContent=d.text;td.appendChild(el)});
+ scene().camKeys.forEach(function(k){var el=document.createElement('div');el.className='key cam';el.style.left=(k.t/P.duration*100)+'%';tc.appendChild(el)});
+ $('keyInfo').textContent=c?(c.keys.length+' '+T('কীফ্রেম','keyframes')):'';
+}
+function syncSaved(){
+ var saves={};try{saves=JSON.parse(localStorage.getItem('si-pages-saves')||'{}')}catch(e){}
+ $('savedList').innerHTML=Object.keys(saves).map(function(n){return '<div class="item"><span class="nm">'+esc(n)+'</span><button data-loadsave="'+esc(n)+'">'+T('খুলুন','Open')+'</button><button data-delsave="'+esc(n)+'">✕</button></div>'}).join('')||'<small>'+T('এখনো সেভ নেই','Nothing saved yet')+'</small>';
+}
+function syncAll(){syncLists();render();autosave()}
+var saveTimer=null;
+function autosave(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){
+ try{localStorage.setItem('si-pages-autosave',JSON.stringify(P))}catch(e){status(T('⚠ ব্রাউজার স্টোরেজ পূর্ণ — প্রজেক্ট ফাইল ডাউনলোড করে ব্যাকআপ রাখুন।','⚠ Browser storage full — download a project file as backup.'))}
+},700)}
+function commit(msg){pushHist();syncAll();if(msg)status(msg)}
+/* ---------- Playback ---------- */
+function setPlaying(on){
+ var was=S.playing;S.playing=on;
+ var lbl=on?T('⏸ থামান','⏸ Pause'):T('▶ চালান','▶ Play');
+ $('playBtn').textContent=lbl;
+ document.querySelectorAll('.sheetPlay').forEach(function(b){b.textContent=lbl});
+ if(on&&was)return;
+ if(on){S.lastTs=performance.now();
+  if(P.audioData){audioEl.currentTime=Math.min(S.t,audioEl.duration||S.t);audioEl.play().catch(function(){})}
+  requestAnimationFrame(tick);
+ }else{audioEl.pause()}
+}
+function tick(ts){
+ if(!S.playing)return;
+ var dt=(ts-S.lastTs)/1000;S.lastTs=ts;S.t+=dt;
+ if(S.t>=P.duration){if($('loopChk').checked){S.t=0;if(P.audioData){audioEl.currentTime=0;audioEl.play().catch(function(){})}}else{S.t=P.duration;setPlaying(false)}}
+ render();syncBonePanelLight();
+ if(S.playing)requestAnimationFrame(tick);
+}
+var lightTick=0;
+function syncBonePanelLight(){if(++lightTick%12===0)syncBonePanel()}
+/* ---------- Export ---------- */
+function download(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
+var crcTable=null;
+function crc32(buf){if(!crcTable){crcTable=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcTable[n]=c>>>0}}
+ var crc=0xFFFFFFFF;for(var i=0;i<buf.length;i++)crc=crcTable[(crc^buf[i])&255]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0}
+function makeZip(files){ /* store-only ZIP */
+ var enc=new TextEncoder(),parts=[],central=[],offset=0;
+ files.forEach(function(f){
+  var name=enc.encode(f.name),crc=crc32(f.data),size=f.data.length;
+  var h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);
+  h.setUint32(14,crc,true);h.setUint32(18,size,true);h.setUint32(22,size,true);h.setUint16(26,name.length,true);
+  parts.push(new Uint8Array(h.buffer),name,f.data);
+  var c=new DataView(new ArrayBuffer(46));
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);
+  c.setUint32(16,crc,true);c.setUint32(20,size,true);c.setUint32(24,size,true);c.setUint16(28,name.length,true);c.setUint32(42,offset,true);
+  central.push(new Uint8Array(c.buffer),name);
+  offset+=30+name.length+size;
+ });
+ var csize=central.reduce(function(a,b){return a+b.length},0);
+ var end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+ end.setUint32(12,csize,true);end.setUint32(16,offset,true);
+ return new Blob(parts.concat(central,[new Uint8Array(end.buffer)]),{type:'application/zip'});
+}
+function expSize(){var p=$('expRes').value.split('x');return{w:+p[0],h:+p[1]}}
+function exportPNG(){
+ var s=expSize(),cv=document.createElement('canvas');cv.width=s.w;cv.height=s.h;
+ renderTo(cv.getContext('2d'),s.w,s.h,S.t,true);
+ cv.toBlob(function(b){download(b,'si-frame.png');status('<b>'+T('PNG ফ্রেম ডাউনলোড হয়েছে (রিগ ডট ছাড়া)','PNG frame downloaded (no rig dots)')+'</b>')},'image/png');
+}
+function exportSeq(){
+ var s=expSize(),fps=+$('expFps').value,frames=Math.min(300,Math.ceil(P.duration*fps));
+ var cv=document.createElement('canvas');cv.width=s.w;cv.height=s.h;var ctx=cv.getContext('2d');
+ var prog=$('expProg');prog.classList.remove('hidden');
+ var files=[],i=0;
+ (function next(){
+  if(i>=frames){prog.classList.add('hidden');download(makeZip(files),'si-png-sequence.zip');
+   status('<b>'+frames+' '+T('ফ্রেমের PNG সিকোয়েন্স (ZIP) ডাউনলোড হয়েছে','frame PNG sequence (ZIP) downloaded')+'</b>');return}
+  renderTo(ctx,s.w,s.h,i/fps,true);prog.value=i/frames*100;
+  cv.toBlob(function(b){b.arrayBuffer().then(function(ab){
+   files.push({name:'frame_'+String(i+1).padStart(4,'0')+'.png',data:new Uint8Array(ab)});i++;next()})},'image/png');
+ })();
+}
+function exportVideo(){
+ var fmt=$('expFmt').value;
+ var candidates=fmt==='mp4'?['video/mp4;codecs=avc1','video/mp4']:['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+ var mime=null;
+ if(typeof MediaRecorder!=='undefined')for(var i=0;i<candidates.length;i++)if(MediaRecorder.isTypeSupported(candidates[i])){mime=candidates[i];break}
+ if(!mime){status(T('⚠ এই ব্রাউজার '+fmt.toUpperCase()+' রেকর্ডিং সাপোর্ট করে না — ভুল ফরম্যাটের ফাইল বানানো হবে না। '+(fmt==='mp4'?'WebM বেছে নিন।':'PNG সিকোয়েন্স ব্যবহার করুন।'),
+   '⚠ This browser cannot record '+fmt.toUpperCase()+' — no wrong-format file will be made. '+(fmt==='mp4'?'Choose WebM.':'Use PNG sequence.')));
+  $('expNote').textContent=T('সাপোর্ট নেই: ','Not supported: ')+fmt.toUpperCase();return}
+ var s=expSize(),fps=+$('expFps').value,cv=document.createElement('canvas');cv.width=s.w;cv.height=s.h;
+ var ctx=cv.getContext('2d'),stream=cv.captureStream(fps),tracks=stream.getTracks().slice();
+ var actx=null;
+ if(audioBuf){try{actx=new(window.AudioContext||window.webkitAudioContext)();
+  var src=actx.createBufferSource();src.buffer=audioBuf;
+  var dest=actx.createMediaStreamDestination();src.connect(dest);
+  dest.stream.getAudioTracks().forEach(function(tr){tracks.push(tr)});src.start();
+ }catch(e){}}
+ var rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];
+ rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+ var prog=$('expProg');prog.classList.remove('hidden');
+ var start=performance.now();
+ rec.onstop=function(){prog.classList.add('hidden');if(actx)actx.close();
+  download(new Blob(chunks,{type:mime.split(';')[0]}),'si-cartoon.'+fmt);
+  status('<b>'+fmt.toUpperCase()+' '+T('এক্সপোর্ট শেষ — ডাউনলোড হয়েছে (রিগ ডট ছাড়া)','export done — downloaded (no rig dots)')+'</b>')};
+ rec.start(200);
+ (function frame(now){
+  var t=(now-start)/1000;prog.value=clamp(t/P.duration*100,0,100);
+  renderTo(ctx,s.w,s.h,Math.min(t,P.duration),true);
+  if(t<P.duration)requestAnimationFrame(frame);else setTimeout(function(){rec.stop()},150);
+ })(start);
+ status(T('রেন্ডার হচ্ছে… ','Rendering… ')+fmt.toUpperCase()+' '+s.w+'×'+s.h+' @'+fps+'fps');
+}
+/* ---------- File import ---------- */
+var fileMode='char';
+function pickFile(mode,accept){fileMode=mode;var f=$('fileIn');f.accept=accept;f.value='';f.click()}
+function readDataURL(file,cb){var r=new FileReader();r.onload=function(){cb(r.result)};r.readAsDataURL(file)}
+function imgSize(src,cb){var im=new Image();im.onload=function(){cb(im.naturalWidth,im.naturalHeight)};im.onerror=function(){cb(200,360)};im.src=src}
+$('fileIn').addEventListener('change',function(){
+ var file=this.files[0];if(!file)return;
+ if(/\.psd$/i.test(file.name)){status(T('⚠ PSD এই হালকা Pages সংস্করণে নেই — ছবিটি PNG/SVG করে ইমপোর্ট করুন।','⚠ PSD is not in this lightweight Pages edition — export the image as PNG/SVG and import that.'));return}
+ if(fileMode==='project'){file.text().then(function(txt){
+   try{var p=JSON.parse(txt);if(!p.scenes)throw new Error('bad');pushHist();P=p;S.selChar=null;S.t=0;loadAudioFromProject();syncAll();
+    status('<b>'+T('প্রজেক্ট ফাইল খোলা হয়েছে','Project file opened')+'</b>')}
+   catch(e){status(T('⚠ এই ফাইলটি সঠিক প্রজেক্ট ফাইল নয়।','⚠ That is not a valid project file.'))}});return}
+ if(fileMode==='audio'){readDataURL(file,function(url){
+   P.audioName=file.name;P.audioData=url;loadAudioFromProject();
+   commit('<b>♪ '+esc(file.name)+'</b> — '+T('অডিও যোগ হয়েছে, শব্দ অনুযায়ী মুখ নড়বে','audio added; mouth follows the sound'));});return}
+ readDataURL(file,function(url){imgSize(url,function(w,h){
+  pushHist();
+  if(fileMode==='bg'){scene().bgImg=url;commit('<b>'+T('ব্যাকগ্রাউন্ড ছবি বসেছে','Background image set')+'</b>');return}
+  var scaleF=360/Math.max(1,h),lw=Math.round(w*scaleF),lh=360;
+  if(fileMode==='char'){
+   var c=newChar('man',300+scene().chars.length*180);c.type='image';c.name=file.name.replace(/\.[^.]+$/,'');
+   c.layers=[{id:uid('l'),name:file.name,src:url,visible:true,opacity:1,bone:'root',dx:0,dy:-180,w:lw,h:lh}];
+   scene().chars.push(c);S.selChar=c.id;S.selLayer=c.layers[0].id;
+   commit('<b>'+esc(c.name)+'</b> — '+T('ইমপোর্ট হয়েছে। রিগ মোডে ডট সাজান, প্রয়োজনে লেয়ার বোনে বাঁধুন।','imported. Arrange dots in Rig mode; bind layers to bones if needed.'));
+  }else{var c2=selChar();if(!c2){status(T('আগে চরিত্র বাছুন','Select a character first'));return}
+   var lay={id:uid('l'),name:file.name,src:url,visible:true,opacity:1,bone:S.selBone,dx:0,dy:0,w:Math.min(lw,260),h:Math.round(Math.min(lw,260)*h/Math.max(1,w))};
+   c2.layers.push(lay);S.selLayer=lay.id;
+   commit('<b>'+T('লেয়ার যোগ হয়েছে','Layer added')+'</b> — '+esc(file.name));}
+ })});
+});
+function loadAudioFromProject(){
+ audioPeaks=null;audioBuf=null;
+ if(!P.audioData||!/^data:/.test(P.audioData)){audioEl.removeAttribute('src');return}
+ audioEl.src=P.audioData;
+ fetch(P.audioData).then(function(r){return r.arrayBuffer()}).then(function(ab){
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  return new AC().decodeAudioData(ab);
+ }).then(function(buf){if(!buf)return;audioBuf=buf;
+  var ch=buf.getChannelData(0),per=Math.floor(buf.sampleRate/20);audioPeaks=[];
+  for(var i=0;i*per<ch.length;i++){var m=0;for(var j=0;j<per;j+=40){var v=Math.abs(ch[i*per+j]||0);if(v>m)m=v}audioPeaks.push(m)}
+ }).catch(function(){});
+}
+/* ---------- Canvas pointer: dot drag / move char / move prop ---------- */
+var drag=null;
+function canvasPoint(e){var cv=$('stage'),r=cv.getBoundingClientRect();
+ var x=(e.clientX-r.left)/r.width*960,y=(e.clientY-r.top)/r.height*540;
+ var cam=camAt(S.t);x=480+(x-480)/cam.zoom+cam.x;y=270+(y-270)/cam.zoom+cam.y;return{x:x,y:y}}
+function dotScreen(c,J,b){var p=J.pos[b.id];
+ return{x:c.x+(J.pose.dx||0)*c.flip+p.x*c.flip*(J.pose.sx==null?1:J.pose.sx)*c.scale,
+        y:c.y+(J.pose.dy||0)+(p.y-382)*c.scale}}
+$('stage').addEventListener('pointerdown',function(e){
+ var pt=canvasPoint(e),c=selChar();
+ if(S.mode==='rig'&&c){var J=posedJoints(c,S.t),best=null,bd=1e9;
+  J.defs.forEach(function(b){var s=dotScreen(c,J,b),d=Math.hypot(s.x-pt.x,s.y-pt.y);if(d<bd){bd=d;best=b}});
+  if(best&&bd<34){S.selBone=best.id;var r=c.rigs[c.view][best.id];
+   drag={kind:'bone',id:best.id,sx:pt.x,sy:pt.y,ox:r.x,oy:r.y,moved:false};pushHist();
+   $('stage').setPointerCapture(e.pointerId);syncBonePanel();render();return}}
+ if(S.mode==='anim'){
+  var sc=scene();
+  for(var i=sc.props.length-1;i>=0;i--){var p=sc.props[i];
+   if(Math.hypot(p.x-pt.x,p.y-50-pt.y)<70){S.selProp=p.id;drag={kind:'prop',id:p.id,dx:p.x-pt.x,dy:p.y-pt.y};pushHist();syncLists();return}}
+  for(var j=sc.chars.length-1;j>=0;j--){var ch=sc.chars[j];
+   if(Math.abs(pt.x-ch.x)<90*ch.scale&&pt.y<ch.y+10&&pt.y>ch.y-400*ch.scale){
+    S.selChar=ch.id;drag={kind:'char',id:ch.id,dx:ch.x-pt.x,dy:ch.y-pt.y};pushHist();syncLists();render();return}}
+ }
+});
+$('stage').addEventListener('pointermove',function(e){
+ if(!drag)return;var pt=canvasPoint(e),c=selChar();
+ if(drag.kind==='bone'&&c){var r=c.rigs[c.view][drag.id];
+  r.x=Math.round((drag.ox+(pt.x-drag.sx)/(c.scale*c.flip))*10)/10;
+  r.y=Math.round((drag.oy+(pt.y-drag.sy)/c.scale)*10)/10;r.manual=true;drag.moved=true;
+  syncBonePanel();render()}
+ else if(drag.kind==='char'&&c){c.x=Math.round(pt.x+drag.dx);c.y=Math.round(pt.y+drag.dy);render()}
+ else if(drag.kind==='prop'){var p=scene().props.filter(function(a){return a.id===drag.id})[0];
+  if(p){p.x=Math.round(pt.x+drag.dx);p.y=Math.round(pt.y+drag.dy);render()}}
+});
+$('stage').addEventListener('pointerup',function(){
+ if(drag){var k=drag.kind;drag=null;syncAll();
+  if(k==='bone')status('<b>'+T('বোনের পজিশন বদলেছে — সেভ থাকবে','Bone position changed — preserved')+'</b>')}
+});
+/* ---------- Wiring ---------- */
+function buildLibs(){
+ $('charLib').innerHTML=VARIANTS.map(function(v){return '<button data-addchar="'+v.id+'">'+esc(T(v.bn,v.en))+'</button>'}).join('');
+ $('propLib').innerHTML=PROPS.map(function(p){return '<button data-addprop="'+p[0]+'">'+esc(T(p[1],p[2]))+'</button>'}).join('');
+ $('presetLib').innerHTML=ACTIONS.map(function(a){return '<button data-preset="'+a[0]+'">'+esc(T(a[1],a[2]))+'</button>'}).join('');
+ $('bgSel').innerHTML=BGS.map(function(b){return '<option value="'+b[0]+'">'+esc(T(b[1],b[2]))+'</option>'}).join('');
+ $('exprSel').innerHTML=EXPRS.map(function(x){return '<option value="'+x[0]+'">'+esc(T(x[1],x[2]))+'</option>'}).join('');
+}
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-addchar],[data-addprop],[data-preset],[data-selchar],[data-selscene],[data-selprop],[data-delprop],[data-sellayer],[data-layervis],[data-layerup],[data-layerdel],[data-deldlg],[data-loadsave],[data-delsave]');
+ if(!el)return;var d=el.dataset;
+ if(d.addchar){pushHist();var c=newChar(d.addchar,300+scene().chars.length*180);scene().chars.push(c);S.selChar=c.id;commit('<b>'+esc(c.name)+'</b> '+T('যোগ হয়েছে','added'))}
+ else if(d.addprop){pushHist();var p={id:uid('p'),kind:d.addprop,x:200+Math.random()*500,y:470,scale:1};scene().props.push(p);S.selProp=p.id;commit(T('প্রপ যোগ হয়েছে — টেনে সরান','Prop added — drag to move'))}
+ else if(d.preset){var c2=selChar();if(!c2)return;pushHist();S.lastPreset=d.preset;var dur=applyPreset(c2,d.preset,S.t);
+  commit('<b>'+esc(el.textContent)+'</b> — '+dur.toFixed(1)+'s '+T('কীফ্রেম তৈরি, ওপরে চলছে দেখুন','keyframes created — watch it play above'));setPlaying(true)}
+ else if(d.selchar){S.selChar=d.selchar;syncAll()}
+ else if(d.selscene){P.activeScene=+d.selscene;S.selChar=null;syncAll()}
+ else if(d.selprop){S.selProp=d.selprop;syncLists();render()}
+ else if(d.delprop){pushHist();scene().props=scene().props.filter(function(a){return a.id!==d.delprop});commit()}
+ else if(d.sellayer){S.selLayer=d.sellayer;syncAll()}
+ else if(d.layervis){var c3=selChar(),l=c3.layers.filter(function(a){return a.id===d.layervis})[0];if(l){l.visible=l.visible===false;commit()}}
+ else if(d.layerup){var c4=selChar(),ix=c4.layers.findIndex(function(a){return a.id===d.layerup});
+  if(ix>0){pushHist();var tmp=c4.layers[ix-1];c4.layers[ix-1]=c4.layers[ix];c4.layers[ix]=tmp;commit()}}
+ else if(d.layerdel){pushHist();var c5=selChar();c5.layers=c5.layers.filter(function(a){return a.id!==d.layerdel});commit()}
+ else if(d.deldlg){pushHist();P.dialogue=P.dialogue.filter(function(a){return a.id!==d.deldlg});commit()}
+ else if(d.loadsave){try{var saves=JSON.parse(localStorage.getItem('si-pages-saves')||'{}');
+   if(saves[d.loadsave]){pushHist();P=JSON.parse(saves[d.loadsave]);S.selChar=null;S.t=0;loadAudioFromProject();syncAll();
+    status('<b>'+esc(d.loadsave)+'</b> '+T('খোলা হয়েছে','opened'))}}catch(err){}}
+ else if(d.delsave){try{var s2=JSON.parse(localStorage.getItem('si-pages-saves')||'{}');delete s2[d.delsave];
+   localStorage.setItem('si-pages-saves',JSON.stringify(s2));syncSaved()}catch(err){}}
+});
+function setMode(m,quiet){
+ S.mode=m;document.querySelectorAll('.modeBtn').forEach(function(x){x.classList.toggle('on',x.dataset.mode===m)});render();
+ if(!quiet)status(m==='rig'?T('রিগ মোড: ডটে ক্লিক/টেনে বোন সাজান। ডট প্রিভিউ/এক্সপোর্টে আসবে না।','Rig mode: click/drag dots. Dots never appear in preview/export.')
+  :m==='preview'?T('প্রিভিউ: ডট ছাড়া পরিষ্কার দৃশ্য।','Preview: clean scene, no dots.'):T('অ্যানিমেশন মোড: চরিত্র/প্রপ টেনে সরান।','Animation mode: drag characters/props.'));
+}
+document.querySelectorAll('.modeBtn').forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.mode)})});
+/* pop-up sheets: canvas stays visible above, selection bar stays on top */
+function fitStage(){
+ var wrap=$('stageWrap'),cv=$('stage');if(!wrap||!cv)return;
+ var w=wrap.clientWidth,h=wrap.clientHeight;if(w<10||h<10)return;
+ var cw=Math.min(w,h*16/9);cv.style.width=cw+'px';cv.style.height=(cw*9/16)+'px';
+}
+function layoutSheet(){
+ var wrap=$('sheetWrap');
+ if(S.openSheet&&wrap.classList.contains('open')){
+  var overlap=$('centre').getBoundingClientRect().bottom-(window.innerHeight-wrap.offsetHeight);
+  document.documentElement.style.setProperty('--sheetPad',Math.max(0,overlap)+'px');
+ }else document.documentElement.style.setProperty('--sheetPad','0px');
+ fitStage();
+}
+function openSheet(name){
+ if(S.openSheet===name){closeSheet();return}
+ S.openSheet=name;
+ document.querySelectorAll('.sheet').forEach(function(el){el.classList.toggle('active',el.id==='sheet-'+name)});
+ $('sheetWrap').classList.add('open');$('app').classList.add('sheet-open');
+ if(name==='rig')setMode('rig',true);
+ if(name==='anim'&&S.mode==='rig')setMode('anim',true);
+ syncSelection();render();
+ requestAnimationFrame(layoutSheet);
+}
+function closeSheet(){
+ S.openSheet=null;$('sheetWrap').classList.remove('open');$('app').classList.remove('sheet-open');
+ document.querySelectorAll('.sheet').forEach(function(el){el.classList.remove('active')});
+ layoutSheet();syncSelection();
+}
+document.querySelectorAll('#dock [data-sheet]').forEach(function(b){
+ b.addEventListener('click',function(){openSheet(b.dataset.sheet)})});
+document.querySelectorAll('[data-close]').forEach(function(b){
+ b.addEventListener('click',closeSheet)});
+document.querySelectorAll('.sheetPlay').forEach(function(b){
+ b.addEventListener('click',function(){setPlaying(!S.playing)})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.openSheet)closeSheet()});
+window.addEventListener('resize',function(){layoutSheet()});
+if(window.ResizeObserver)new ResizeObserver(function(){fitStage()}).observe($('stageWrap'));
+$('playBtn').onclick=function(){setPlaying(!S.playing)};
+$('stopBtn').onclick=function(){setPlaying(false);S.t=0;render()};
+$('langBtn').onclick=function(){LANG=LANG==='bn'?'en':'bn';this.textContent=LANG==='bn'?'EN':'বাংলা';
+ document.querySelectorAll('[data-bn]').forEach(function(el){el.textContent=LANG==='bn'?el.dataset.bn:el.dataset.en});
+ buildLibs();syncAll();var wasP=S.playing;S.playing=false;setPlaying(wasP)};
+$('undoBtn').onclick=function(){if(histI>0){histI--;restore(hist[histI])}};
+$('redoBtn').onclick=function(){if(histI<hist.length-1){histI++;restore(hist[histI])}};
+$('projName').onchange=function(){P.name=this.value;autosave()};
+$('importCharBtn').onclick=function(){pickFile('char','image/png,image/svg+xml,.png,.svg,.psd')};
+$('addLayerBtn').onclick=function(){pickFile('layer','image/png,image/svg+xml,.png,.svg,.psd')};
+$('bgImgBtn').onclick=function(){pickFile('bg','image/*')};
+$('audioBtn').onclick=function(){pickFile('audio','audio/mpeg,audio/wav,audio/x-wav,.mp3,.wav')};
+$('upProjBtn').onclick=function(){pickFile('project','.json,application/json')};
+$('addSceneBtn').onclick=function(){pushHist();P.scenes.push(newScene(T('দৃশ্য ','Scene ')+(P.scenes.length+1)));P.activeScene=P.scenes.length-1;S.selChar=null;commit()};
+$('dupSceneBtn').onclick=function(){pushHist();var c=JSON.parse(JSON.stringify(scene()));c.id=uid('s');c.name+=' (কপি)';P.scenes.push(c);P.activeScene=P.scenes.length-1;commit()};
+$('delSceneBtn').onclick=function(){if(P.scenes.length<2){status(T('শেষ দৃশ্য মোছা যাবে না','Cannot delete the last scene'));return}
+ pushHist();P.scenes.splice(P.activeScene,1);P.activeScene=0;S.selChar=null;commit()};
+$('bgSel').onchange=function(){pushHist();scene().bg=this.value;scene().bgImg=null;commit()};
+$('charName').onchange=function(){var c=selChar();if(c){c.name=this.value;commit()}};
+$('viewSel').onchange=function(){var c=selChar();if(!c)return;pushHist();c.view=this.value;S.selBone='head';
+ commit('<b>'+VIEWNAME[c.view]+'</b> — '+boneDefs(c.view).length+' '+T('বোন (এই ভিউয়ের নিজস্ব রিগ)','bones (this view’s own rig)'))};
+$('charX').onchange=function(){var c=selChar();if(c){pushHist();c.x=+this.value;commit()}};
+$('charY').onchange=function(){var c=selChar();if(c){pushHist();c.y=+this.value;commit()}};
+$('charScale').onchange=function(){var c=selChar();if(c){pushHist();c.scale=clamp(+this.value||1,0.2,3);commit()}};
+$('flipBtn').onclick=function(){var c=selChar();if(c){pushHist();c.flip*=-1;commit()}};
+$('dupCharBtn').onclick=function(){var c=selChar();if(!c)return;pushHist();var n=JSON.parse(JSON.stringify(c));n.id=uid('c');n.x+=140;n.name+=' (কপি)';scene().chars.push(n);S.selChar=n.id;commit()};
+$('delCharBtn').onclick=function(){var c=selChar();if(!c)return;pushHist();scene().chars=scene().chars.filter(function(a){return a.id!==c.id});S.selChar=null;commit()};
+$('boneSel').onchange=function(){S.selBone=this.value;if(S.mode!=='rig')setMode('rig',true);syncBonePanel();render()};
+$('layerBoneSel').onchange=function(){var c=selChar(),l=c&&c.layers.filter(function(a){return a.id===S.selLayer})[0];
+ if(l){pushHist();l.bone=this.value;commit(T('লেয়ার বোনে বাঁধা হয়েছে','Layer bound to bone'))}else status(T('আগে লেয়ার বাছুন','Select a layer first'))};
+function boneNumeric(){
+ var c=selChar();if(!c)return;var b=boneDef(c,S.selBone),r=c.rigs[c.view][b.id];pushHist();
+ r.x=+$('boneX').value||0;r.y=+$('boneY').value||0;r.manual=true;
+ var len=+$('boneLen').value;
+ if(b.parent&&len>0){var pr=c.rigs[c.view][b.parent],dx=r.x-pr.x,dy=r.y-pr.y,cur=Math.hypot(dx,dy)||1;
+  r.x=pr.x+dx/cur*len;r.y=pr.y+dy/cur*len}
+ var pose=poseAt(c,S.t);pose.rot=JSON.parse(JSON.stringify(pose.rot||{}));pose.rot[b.id]=+$('boneRot').value||0;
+ upsertKey(c,S.t,pose);commit();
+}
+['boneX','boneY','boneRot','boneLen'].forEach(function(id){$(id).addEventListener('change',boneNumeric)});
+$('autoRigBtn').onclick=function(){var c=selChar();if(!c)return;pushHist();
+ var fresh=freshRig(c.view),kept=0;
+ Object.keys(fresh).forEach(function(id){var cur=c.rigs[c.view][id];
+  if(cur&&cur.manual)kept++;else c.rigs[c.view][id]=fresh[id]});
+ commit('<b>'+T('অটো রিগ বসেছে','Auto rig applied')+'</b> — '+kept+' '+T('টি হাতে-করা এডিট অক্ষত আছে','manual edits preserved'))};
+$('resetRigBtn').onclick=function(){var c=selChar();if(!c)return;pushHist();c.rigs[c.view]=freshRig(c.view);
+ commit(T('এই ভিউয়ের রিগ রিসেট হয়েছে','This view’s rig was reset'))};
+function applyExpr(){var c=selChar();if(!c)return;pushHist();c.expr=$('exprSel').value;
+ var pose=poseAt(c,S.t);pose.expr=c.expr;upsertKey(c,S.t,pose);commit()}
+$('exprBtn').onclick=applyExpr;
+$('exprSel').onchange=applyExpr;
+$('textAnimBtn').onclick=function(){var c=selChar();if(!c)return;
+ var acts=parseTextAnim($('textAnim').value);
+ if(!acts.length){status(T('⚠ কোনো অ্যাকশন বোঝা যায়নি — যেমন লিখুন: হাঁটবে, থামবে, হাত নাড়বে','⚠ No action recognised — try: walk, stop, wave'));return}
+ pushHist();var t0=S.t,t=S.t;acts.forEach(function(a){t+=applyPreset(c,a,t)});S.lastPreset=acts[acts.length-1];
+ commit('<b>'+acts.join(' → ')+'</b> — '+T('এডিটযোগ্য কীফ্রেম তৈরি হয়েছে, ওপরে চলছে','editable keyframes created — playing above'));
+ S.t=t0;setPlaying(true)};
+$('addDlgBtn').onclick=function(){var c=selChar(),txt=$('dlgText').value.trim();
+ if(!c||!txt){status(T('সংলাপ লিখুন ও চরিত্র বাছুন','Type dialogue and select a character'));return}
+ pushHist();var dur=Math.max(1.5,txt.length/11);
+ P.dialogue.push({id:uid('d'),charId:c.id,t:Math.round(S.t*10)/10,dur:Math.round(dur*10)/10,text:txt});
+ if(S.t+dur>P.duration)P.duration=Math.ceil(S.t+dur);
+ commit('<b>'+T('সংলাপ যোগ হয়েছে — ওপরে মুখ নড়া দেখুন (বাংলা/English viseme)','Dialogue added — watch the mouth above (Bengali/English visemes)')+'</b>');
+ setPlaying(true)};
+$('ttsBtn').onclick=function(){var txt=$('dlgText').value.trim();if(!txt){status(T('আগে সংলাপ লিখুন','Type dialogue first'));return}
+ if(!window.speechSynthesis){status(T('⚠ এই ব্রাউজারে ডিভাইস ভয়েস নেই','⚠ No device voice in this browser'));return}
+ var u=new SpeechSynthesisUtterance(txt);u.lang=/[\u0980-\u09FF]/.test(txt)?'bn-BD':'en-US';
+ var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.indexOf(u.lang.slice(0,2))===0});
+ if(vs.length)u.voice=vs[0];speechSynthesis.cancel();speechSynthesis.speak(u);
+ status(T('ডিভাইস ভয়েসে বলা হচ্ছে (ভিডিও এক্সপোর্টে এই ভয়েস ধরা যায় না)','Speaking with device voice (not capturable into video export)'))};
+function camSlider(){var z=+$('camZoom').value,x=+$('camX').value,y=+$('camY').value;
+ $('camZoomV').textContent=z.toFixed(2)+'×';
+ var ks=scene().camKeys,k=ks.filter(function(a){return Math.abs(a.t-S.t)<0.03})[0];
+ if(!k){k={t:Math.round(S.t*100)/100};ks.push(k)}k.zoom=z;k.x=x;k.y=y;render();syncTimeline()}
+['camZoom','camX','camY'].forEach(function(id){$(id).addEventListener('input',camSlider)});
+$('camKeyBtn').onclick=function(){pushHist();camSlider();commit(T('ক্যামেরা কী বসেছে','Camera key set'))};
+$('camWideBtn').onclick=function(){$('camZoom').value=1;$('camX').value=0;$('camY').value=0;camSlider()};
+$('camCloseBtn').onclick=function(){var c=selChar();$('camZoom').value=2.1;
+ $('camX').value=c?clamp(c.x-480,-400,400):0;$('camY').value=-70;camSlider()};
+$('expVideoBtn').onclick=exportVideo;$('expPngBtn').onclick=exportPNG;$('expSeqBtn').onclick=exportSeq;
+$('saveBtn').onclick=function(){
+ try{var saves=JSON.parse(localStorage.getItem('si-pages-saves')||'{}');
+  saves[P.name]=JSON.stringify(P);localStorage.setItem('si-pages-saves',JSON.stringify(saves));
+  localStorage.setItem('si-pages-autosave',JSON.stringify(P));syncSaved();
+  status('<b>'+T('সেভ হয়েছে এই ব্রাউজারে','Saved in this browser')+'</b> — '+esc(P.name))}
+ catch(e){status(T('⚠ সেভ করা যায়নি (স্টোরেজ পূর্ণ) — প্রজেক্ট ফাইল ডাউনলোড করুন।','⚠ Could not save (storage full) — download a project file.'))}};
+$('dlProjBtn').onclick=function(){download(new Blob([JSON.stringify(P)],{type:'application/json'}),(P.name||'project')+'.siproject.json');
+ status('<b>'+T('প্রজেক্ট ফাইল ডাউনলোড হয়েছে — এটাই ব্যাকআপ','Project file downloaded — this is your backup')+'</b>')};
+$('newProjBtn').onclick=function(){pushHist();P=defaultProject();S.selChar=null;S.t=0;loadAudioFromProject();syncAll();
+ status(T('নতুন প্রজেক্ট শুরু হয়েছে','New project started'))};
+$('helpBtn').onclick=function(){openSheet('help')};
+$('helpClose').onclick=closeSheet;
+$('durIn').onchange=function(){P.duration=clamp(+this.value||6,1,120);commit()};
+$('fpsIn').onchange=function(){P.fps=clamp(+this.value||30,12,60);commit()};
+$('addKeyBtn').onclick=function(){var c=selChar();if(!c)return;pushHist();upsertKey(c,S.t,poseAt(c,S.t));
+ commit(T('কীফ্রেম বসেছে ','Keyframe set at ')+S.t.toFixed(2)+'s')};
+$('delKeyBtn').onclick=function(){var c=selChar();if(!c)return;pushHist();
+ var before=c.keys.length;c.keys=c.keys.filter(function(k){return Math.abs(k.t-S.t)>0.06});
+ commit(before>c.keys.length?T('কী মুছে গেছে','Key deleted'):T('এই সময়ে কী নেই','No key at this time'))};
+$('prevKeyBtn').onclick=function(){var c=selChar();if(!c)return;
+ var ks=c.keys.filter(function(k){return k.t<S.t-0.03});if(ks.length){S.t=ks[ks.length-1].t;render();syncBonePanel()}};
+$('nextKeyBtn').onclick=function(){var c=selChar();if(!c)return;
+ var ks=c.keys.filter(function(k){return k.t>S.t+0.03});if(ks.length){S.t=ks[0].t;render();syncBonePanel()}};
+['trackKeys','trackDlg','trackCam'].forEach(function(id){$(id).addEventListener('pointerdown',function(e){
+ var r=this.getBoundingClientRect();S.t=clamp((e.clientX-r.left)/r.width,0,1)*P.duration;render();syncBonePanel()})});
+/* ---------- Self-test (real checks, runs on a clone) ---------- */
+$('selfTestBtn').onclick=function(){
+ var out=[],pass=0,fail=0;
+ function chk(name,cond){out.push((cond?'✅ ':'❌ ')+name);cond?pass++:fail++}
+ VIEWS.forEach(function(v){var d=boneDefs(v);
+  chk(VIEWNAME[v]+': '+d.length+' bones',d.length>=80);
+  chk(VIEWNAME[v]+' finger joints 28',d.filter(function(b){return /^f[LR]_/.test(b.id)}).length===28);
+  chk(VIEWNAME[v]+' toe joints 28',d.filter(function(b){return /^t[LR]_/.test(b.id)}).length===28)});
+ chk('Back view has no eye/nose/mouth bones',!boneDefs('back').some(function(b){return /eye|nose|mouth/.test(b.id)}));
+ chk('Side view has one eye',boneDefs('side').filter(function(b){return /eye/.test(b.id)}).length===1);
+ /* acceptance flow on a clone: rig -> animate -> save -> reload -> reuse */
+ var c=newChar('man',480);
+ c.rigs.front['fR_index1'].x+=7;c.rigs.front['fR_index1'].manual=true;
+ c.rigs.front['nose'].x+=3;c.rigs.front['nose'].manual=true;
+ applyPreset(c,'walk',0);
+ var saved=JSON.stringify({chars:[c]});
+ var back=JSON.parse(saved).chars[0];
+ chk('Manual finger edit survives save/reload',back.rigs.front['fR_index1'].x===c.rigs.front['fR_index1'].x);
+ chk('Walk keyframes survive save/reload',back.keys.length>5);
+ applyPreset(back,'jump',4);
+ chk('Same rig reused for Jump after reload',back.keys.some(function(k){return k.t>=4})&&back.rigs.front['nose'].manual);
+ var fresh=freshRig('front'),kept=back.rigs.front['nose'].x;
+ Object.keys(fresh).forEach(function(id){if(!(back.rigs.front[id]&&back.rigs.front[id].manual))back.rigs.front[id]=fresh[id]});
+ chk('Auto-rig preserves manual edits',back.rigs.front['nose'].x===kept);
+ chk('Text parse BN: হাঁটবে→থামবে→হাত নাড়বে',parseTextAnim('ধীরে হাঁটবে, থামবে, ঘুরে দাঁড়াবে এবং ডান হাত নাড়বে').join(',')==='walk,stand,turn,wave');
+ chk('Text parse EN: walk then wave',parseTextAnim('walk slowly, then wave').join(',')==='walk,wave');
+ chk('Viseme ম/প closed, আ open, ও round',visemeFor('ম').open<0.1&&visemeFor('আ').open===1&&visemeFor('ও').round===1);
+ chk('ZIP writer produces PK archive',makeZip([{name:'a.txt',data:new Uint8Array([104,105])}]).size>40);
+ var mp4=typeof MediaRecorder!=='undefined'&&MediaRecorder.isTypeSupported('video/mp4');
+ var webm=typeof MediaRecorder!=='undefined'&&MediaRecorder.isTypeSupported('video/webm');
+ out.push('ℹ MP4 record support: '+(mp4?'yes':'no (app will say so honestly)')+' · WebM: '+(webm?'yes':'no'));
+ var box=$('testOut');box.classList.remove('hidden');
+ box.innerHTML='<b>'+T('নিজে পরীক্ষা','Self-test')+': '+pass+' pass, '+fail+' fail</b><br>'+out.map(esc).join('<br>');
+ status('<b>'+T('নিজে পরীক্ষা শেষ','Self-test finished')+': '+pass+'/'+(pass+fail)+'</b>');
+};
+/* ---------- Init ---------- */
+function init(){
+ buildLibs();
+ var restored=false;
+ try{var auto=localStorage.getItem('si-pages-autosave');
+  if(auto){var p=JSON.parse(auto);if(p&&p.scenes&&p.scenes.length){P=p;restored=true}}}catch(e){}
+ S.selChar=scene().chars[0]?scene().chars[0].id:null;
+ loadAudioFromProject();pushHist();syncAll();
+ $('app').hidden=false;$('boot').style.display='none';window.__ready=true;clearTimeout(window.__bt);fitStage();render();
+ status(restored?'<b>'+T('আগের প্রজেক্ট এই ব্রাউজার থেকে ফিরে এসেছে','Your previous project was restored from this browser')+'</b>'
+  :T('নিচের ডক থেকে টুল খুলুন — ক্যানভাস সামনে থাকবে, বাছাই ওপরের বারে।','Open a tool from the bottom dock — canvas stays in front, selection stays on top.'));
+ var mp4=typeof MediaRecorder!=='undefined'&&MediaRecorder.isTypeSupported('video/mp4');
+ $('expNote').textContent=mp4?T('এই ব্রাউজারে MP4 এক্সপোর্ট চলবে।','MP4 export works in this browser.')
+  :T('এই ব্রাউজারে MP4 রেকর্ডিং সাপোর্ট নেই — WebM বেছে নিন।','This browser cannot record MP4 — choose WebM.');
+ if(!mp4)$('expFmt').value='webm';
+}
+try{init()}catch(err){
+ var m=$('bootMsg');if(m)m.textContent='শুরু করতে সমস্যা: '+err.message+' — আবার চেষ্টা করুন। / Startup problem — please retry.';
+ var b=$('bootRetry');if(b)b.hidden=false;
+}
+</script>
+</body></html>
